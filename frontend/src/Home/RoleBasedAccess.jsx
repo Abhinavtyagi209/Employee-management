@@ -3,13 +3,13 @@ import { UserPlus, Key, Edit, UserX } from "lucide-react";
 
 const RoleBasedAccess = () => {
   return (
-    <section className="py-24 bg-gradient-to-b from-slate-50 to-white">
+    <section className="py-24 bg-liner-to-b from-slate-50 to-white">
       <div className="max-w-7xl mx-auto px-6 text-center">
 
         {/* Section Header */}
         <h2 className="text-4xl font-extrabold text-gray-900">
           Complete{' '}
-          <span className="bg-clip-text text-transparent bg-gradient-to-r from-green-500 via-teal-500 to-cyan-500">
+          <span className="bg-clip-text text-transparent bg-liner-to-r from-green-500 via-teal-500 to-cyan-500">
             Employee Lifecycle Management
           </span>
         </h2>
@@ -25,7 +25,7 @@ const RoleBasedAccess = () => {
 
           {/* Card 1 */}
           <div className="bg-white rounded-2xl p-6 shadow-md hover:-translate-y-2 hover:shadow-xl transition-transform duration-500">
-            <div className="w-16 h-16 mx-auto flex items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 text-white hover:scale-105 transition-transform duration-500">
+            <div className="w-16 h-16 mx-auto flex items-center justify-center rounded-full bg-liner-to-br from-indigo-500 to-blue-500 text-white hover:scale-105 transition-transform duration-500">
               <UserPlus className="w-8 h-8" aria-hidden="true" />
             </div>
             <h3 className="mt-4 text-xl font-semibold text-gray-800">
@@ -38,7 +38,7 @@ const RoleBasedAccess = () => {
 
           {/* Card 2 */}
           <div className="bg-white rounded-2xl p-6 shadow-md hover:-translate-y-2 hover:shadow-xl transition-transform duration-500">
-            <div className="w-16 h-16 mx-auto flex items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-cyan-500 text-white hover:scale-105 transition-transform duration-500">
+            <div className="w-16 h-16 mx-auto flex items-center justify-center rounded-full bg-liner-to-br from-teal-500 to-cyan-500 text-white hover:scale-105 transition-transform duration-500">
               <Key className="w-8 h-8" aria-hidden="true" />
             </div>
             <h3 className="mt-4 text-xl font-semibold text-gray-800">
@@ -51,7 +51,7 @@ const RoleBasedAccess = () => {
 
           {/* Card 3 */}
           <div className="bg-white rounded-2xl p-6 shadow-md hover:-translate-y-2 hover:shadow-xl transition-transform duration-500">
-            <div className="w-16 h-16 mx-auto flex items-center justify-center rounded-full bg-gradient-to-br from-pink-500 to-rose-500 text-white hover:scale-105 transition-transform duration-500">
+            <div className="w-16 h-16 mx-auto flex items-center justify-center rounded-full bg-liner-to-br from-pink-500 to-rose-500 text-white hover:scale-105 transition-transform duration-500">
               <Edit className="w-8 h-8" aria-hidden="true" />
             </div>
             <h3 className="mt-4 text-xl font-semibold text-gray-800">
@@ -64,7 +64,7 @@ const RoleBasedAccess = () => {
 
           {/* Card 4 */}
           <div className="bg-white rounded-2xl p-6 shadow-md hover:-translate-y-2 hover:shadow-xl transition-transform duration-500">
-            <div className="w-16 h-16 mx-auto flex items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-orange-500 text-white hover:scale-105 transition-transform duration-500">
+            <div className="w-16 h-16 mx-auto flex items-center justify-center rounded-full bg-liner-to-br from-red-500 to-orange-500 text-white hover:scale-105 transition-transform duration-500">
               <UserX className="w-8 h-8" aria-hidden="true" />
             </div>
             <h3 class="mt-4 text-xl font-semibold text-gray-800">
