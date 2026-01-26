@@ -1,10 +1,17 @@
-import React from 'react'
+import PlatformAdvantages from "../Home/PlatformAdvantages"
+import PlatformOverview from "../Home/PlatformOverview"
+import PlatformWorkflow from "../Home/PlatformWorkflow"
+import RoleBasedAccess from "../Home/RoleBasedAccess"
+
 
 const HomePage = () => {
   return (
-    <div>
-      <h1>Home</h1>
-    </div>
+    <main>
+      <PlatformOverview/>
+      <RoleBasedAccess/>
+      <PlatformWorkflow/>
+      <PlatformAdvantages/>
+    </main>
   )
 }
 
