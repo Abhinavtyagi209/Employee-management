@@ -7,6 +7,13 @@ import PrivacyPolicy from "../pages/PrivacyPolicy";
 import TermsConditions from "../pages/TermsConditions";
 import RefundPolicy from "../pages/RefundPolicy";
 import ContactUs from "../pages/ContactUs";
+import DashboardLayout from "../dashboard/DashboardLayout";
+import Overview from "../dashboard/sections/Overview";
+import Employees from "../dashboard/sections/Employees";
+import Roles from "../dashboard/sections/Roles";
+import ActivityLog from "../dashboard/sections/ActivityLog";
+import Settings from "../dashboard/sections/Settings";
+import AddEmployee from "../dashboard/sections/AddEmployee";
 
 
 const route = createBrowserRouter([
@@ -44,6 +51,36 @@ const route = createBrowserRouter([
             }
         ]
     },
+    {
+        path: "dashboard",
+        element: <DashboardLayout />,
+        children: [
+            {
+                index: true,
+                element: <Overview />
+            },
+            {
+                path: 'employees',
+                element: <Employees />
+            },
+            {
+                path: 'roles',
+                element: <Roles />
+            },
+            {
+                path: 'activity',
+                element: <ActivityLog />
+            },
+            {
+                path: 'settings',
+                element: <Settings />
+            },
+            {
+                path: 'add',
+                element: <AddEmployee />
+            }
+        ]
+    }
 
 ])
 
