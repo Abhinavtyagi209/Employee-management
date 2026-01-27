@@ -5,7 +5,6 @@ import Footer from "./components/Footer"
 
 
 function App() {
-
   return (
     <div>
       <Header/>
@@ -13,5 +12,6 @@ function App() {
       <Footer/>
     </div>
   )
+}
 
 export default App
