@@ -3,6 +3,15 @@ const router = express.Router();
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const nodemailer =  require("nodemailer");
+
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: "vinodtyagi570@gmail.com",
+    pass: "YOUR_APP_PASSWORD"
+  }
+});
 
 
 router.post("/register", async (req, res) => {
@@ -77,5 +86,59 @@ router.post("/logout", (req, res) => {
   res.clearCookie("token");
   res.json({ message: "Logged out successfully" });
 });
+ 
 
+//for forget password
+router.post("/forgotpassword", async (req, res) => {
+  console.log("Forgot password request received");
+  try {
+    const { email } = req.body;
+    const user = await User.findOne({ email }); 
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }   
+    console.log(user);
+         await transporter.sendMail({
+      from: "vinodtyagi570@gmail.com",
+      to: email,
+      subject: "Password Reset",
+      text: `Click the link to reset your password: http://localhost:3000/resetpassword?email=${email}` 
+    });
+      return  res.json({ message: "Password reset link has been sent to your email (simulated)." });
+      
+    
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }   });  
 module.exports = router;
+
+
+
+// Add a photo
+router.post(
+  "/upload",
+  upload.single("image"),
+  async (req, res) => {
+    try {
+      const user = await User.findById(req.user.id);
+
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      user.image = {
+        url: req.file.path,      
+        public_id: req.file.filename
+      };
+
+      await user.save();
+
+      res.json({
+        message: "Image uploaded successfully",
+        image: user.image
+      });
+    } catch (err) {
+      res.status(500).json({ message: "Server error" });
+    }
+  }
+);

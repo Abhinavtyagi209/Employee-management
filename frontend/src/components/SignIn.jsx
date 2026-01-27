@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+
 
 function SignIn() {
   const navigate = useNavigate();
@@ -15,6 +17,18 @@ function SignIn() {
       [e.target.name]: e.target.value
     });
   };
+
+function funct(){
+      console.log(formData.email);
+      axios.post("http://localhost:3000/user/forgotpassword", {
+      email: formData.email ,})
+      
+  .then((response) => {
+    alert(response.data.message);
+  } ).catch((error) => {    
+    alert(error.response.data.message || "Error occurred");
+  });
+    }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -96,6 +110,14 @@ function SignIn() {
             Don't have an account?{" "}
             <span style={styles.link} onClick={() => navigate("/signup")}>
               Sign Up
+            </span>
+            <br />
+            <br />
+             <span style={styles.link} onClick={() =>{
+             funct();
+             alert("If the email exists, a password reset link has been sent.");  
+             }}>
+              Forgot Password?
             </span>
           </p>
         </div>

@@ -2,9 +2,18 @@ import React, { useState } from 'react';
 
 const EmployeeManagement = () => {
   const [activeTab, setActiveTab] = useState('tasks');
-
+  const [profileImage,setProfileImage]=useState(null); 
+  function setProfileImage1(url3){
+    const res = axios.post("http://Localhost:3000/upload", {
+      image: profileImage ,}    
+    ).then((response) => {
+      alert("Image uploaded successfully");
+    } ).catch((error) => {      
+      alert("Error occurred while uploading image");  
+    }); 
+  }    
   const renderContent = () => {
-    switch (activeTab) {
+    switch (activeTab) { 
       case 'tasks':
         return (
           <div style={{ padding: '20px', backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)', margin: '20px' }}>
@@ -27,7 +36,7 @@ const EmployeeManagement = () => {
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr>
-                  <th style={{ border: '1px solid #ddd', padding: '8px', textAlign: 'left', backgroundColor: '#f2f2f2' }}>Employee</th>
+                 <th style={{ border: '1px solid #ddd', padding: '8px', textAlign: 'left', backgroundColor: '#f2f2f2' }}>Employee</th>
                   <th style={{ border: '1px solid #ddd', padding: '8px', textAlign: 'left', backgroundColor: '#f2f2f2' }}>Salary</th>
                   <th style={{ border: '1px solid #ddd', padding: '8px', textAlign: 'left', backgroundColor: '#f2f2f2' }}>Bonus</th>
                 </tr>
@@ -123,6 +132,15 @@ const EmployeeManagement = () => {
         </button>
       </div>
       {renderContent()}
+      <form action="/upload" method="POST" enctype="multipart/form-data">
+  <input type="text" name="name" />
+  <input type="file" value={profileImage} name="image" onChange={(e)=>{
+         setProfileImage(e.target.value);
+  }} />
+  <button type="button"  onClick={()=>{
+    setProfileImage1();  
+  }}>Upload</button>
+</form>
     </div>
   );
 };
