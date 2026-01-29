@@ -6,10 +6,11 @@ import {
     UserMinus,
     Clock,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Overview = () => {
     return (
-        <section className="bg-gradient-to-br from-slate-50 to-gray-100 rounded-xl shadow-lg p-8">
+        <section className="bg-liner-to-br from-slate-50 to-gray-100 rounded-xl shadow-lg p-8">
 
             {/* Header */}
             <div className="mb-10">
@@ -17,7 +18,7 @@ const Overview = () => {
                     Dashboard Overview
                 </h1>
                 <p className="text-gray-600 mt-2">
-                    Live insights with smooth animated stats & activities
+                    Track your workforce, monitor tasks, and view activity trends in real-time.
                 </p>
             </div>
 
@@ -25,7 +26,8 @@ const Overview = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 mb-12">
 
                 {/* Total Employees */}
-                <div className="group relative rounded-2xl bg-blue-300 border border-blue-100 p-6 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
+
+                <Link to="/dashboard/employees" className="group relative rounded-2xl bg-blue-300 border border-blue-100 p-6 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
 
                     <div className="w-14 h-14 flex items-center justify-center rounded-xl bg-blue-200 mb-4
                     transition-all duration-500
@@ -39,10 +41,10 @@ const Overview = () => {
                     <p className="text-3xl font-bold text-gray-900 mt-1">
                         120
                     </p>
-                </div>
+                </Link>
 
                 {/* New Joiners */}
-                <div className="group relative rounded-2xl bg-green-300 border border-green-100 p-6 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
+                <Link to="/dashboard/newjoiners" className="group relative rounded-2xl bg-green-300 border border-green-100 p-6 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
 
                     <div className="w-14 h-14 flex items-center justify-center rounded-xl bg-green-200 mb-4
                     transition-all duration-500
@@ -56,10 +58,10 @@ const Overview = () => {
                     <p className="text-3xl font-bold text-gray-900 mt-1">
                         15
                     </p>
-                </div>
+                </Link>
 
                 {/* Pending Tasks */}
-                <div className="group relative rounded-2xl bg-yellow-300 border border-yellow-100 p-6 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
+                <Link to="/dashboard/pending" className="group relative rounded-2xl bg-yellow-300 border border-yellow-100 p-6 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
 
                     <div className="w-14 h-14 flex items-center justify-center rounded-xl bg-yellow-200 mb-4
                     transition-all duration-500
@@ -73,10 +75,10 @@ const Overview = () => {
                     <p className="text-3xl font-bold text-gray-900 mt-1">
                         8
                     </p>
-                </div>
+                </Link>
 
                 {/* Inactive Accounts */}
-                <div className="group relative rounded-2xl bg-rose-300 border border-rose-100 p-6 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
+                <Link to="/dashboard/inactive" className="group relative rounded-2xl bg-rose-300 border border-rose-100 p-6 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
 
                     <div className="w-14 h-14 flex items-center justify-center rounded-xl bg-rose-200 mb-4
                     transition-all duration-500
@@ -90,7 +92,7 @@ const Overview = () => {
                     <p className="text-3xl font-bold text-gray-900 mt-1">
                         5
                     </p>
-                </div>
+                </Link>
 
             </div>
 

@@ -3,6 +3,7 @@ import DashboardHeader from "./DashboardHeader";
 import Overview from "./sections/Overview";
 import Sidebar from "./Sidebar";
 import { Outlet } from "react-router-dom";
+import ChatBot from "./chatbotSection/chatBot";
 
 function DashboardLayout() {
   return (
@@ -24,6 +25,7 @@ function DashboardLayout() {
 
           {/* Other route content */}
           <Outlet />
+          <ChatBot />
 
         </main>
       </div>
