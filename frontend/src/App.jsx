@@ -1,20 +1,16 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Home from './components/Home'; 
-import SignIn from './components/SignIn'; 
-import SignUp from './components/SignUp'; 
-import EmployeeManagement from './components/Employee'; 
+import { Outlet } from "react-router-dom"
+import Header from "./components/Header"
+import Footer from "./components/Footer"
+
 function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Home />} /> 
-        <Route path="/signin" element={<SignIn />} /> 
-        <Route path="/signup" element={<SignUp />} /> 
-        <Route path = "/employee/dashboard" element = {<EmployeeManagement /> }/>
-      </Routes>
-    </Router>
-  );
+    <div>
+      <Header />
+      <Outlet />
+      <Footer />
+    </div>
+  )
 }
 
-export default App;
+export default App
+

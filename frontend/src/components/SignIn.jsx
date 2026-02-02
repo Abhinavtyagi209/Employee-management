@@ -18,49 +18,9 @@ function SignIn() {
     });
   };
 
-function funct(){
-      console.log(formData.email);
-      axios.post("http://localhost:3000/user/forgotpassword", {
-      email: formData.email ,})
-      
-  .then((response) => {
-    alert(response.data.message);
-  } ).catch((error) => {    
-    alert(error.response.data.message || "Error occurred");
-  });
-    }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
 
-    try {
-      const res = await fetch("http://localhost:3000/user/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        credentials: "include", // IMPORTANT for cookies
-        body: JSON.stringify(formData)
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        alert(data.message || "Login failed");
-        return;
-      }
-
-      // Role-based redirect
-      if (data.user.role === "admin") {
-        navigate("/admin/dashboard");
-      } else {
-        navigate("/employee/dashboard");
-      }
-
-    } catch (error) {
-      alert("Server error");
-    }
-  };
+  
   
   return (
     <div style={styles.container}>
@@ -101,7 +61,9 @@ function funct(){
               required
             />
 
-            <button type="submit" style={styles.submitButton}>
+            <button type="submit" style={styles.submitButton} onClick={() => {
+              funct();  
+            }}> 
               Sign In
             </button>
           </form>

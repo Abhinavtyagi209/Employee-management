@@ -4,6 +4,9 @@ const dotenv = require("dotenv");
 const mongoose = require("mongoose");
 const UserRouter  = require("./routes/User"); 
 const cors = require("cors");   
+const employee = require("./routes/Employee.js");
+const dashboard = require("./routes/Dashboard.js");
+
 dotenv.config();
 
 const app = express();
@@ -20,7 +23,8 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.json());
 
 app.use("/user",UserRouter);  
-
+app.use("/employee", employee);
+app.use("/dashboard", dashboard);
 
 
 

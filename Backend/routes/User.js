@@ -5,6 +5,8 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const nodemailer =  require("nodemailer");
 
+const Dashboard = require("../models/dashboard");
+
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
@@ -14,16 +16,17 @@ const transporter = nodemailer.createTransport({
 });
 
 
+
+
 router.post("/register", async (req, res) => {
   try {
-    console.log("haa Ayaa");
     const { name, email, password } = req.body;
-    console.log(name , email , password)
+
     const exists = await User.findOne({ email });
     if (exists) {
       return res.status(400).json({ message: "User already exists" });
     }
-    console.log("ha")
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await User.create({
@@ -31,13 +34,22 @@ router.post("/register", async (req, res) => {
       email,
       password: hashedPassword
     });
-   console.log(user)
+
+    const dashboard1 = await Dashboard.create({
+      name,
+      user: user._id,
+      userrole: "Employee",
+    });
+
+    console.log("Dashboard created:", dashboard1);
+
     res.status(201).json({
       message: "User registered successfully",
       user: { id: user._id, name: user.name, email: user.email }
     });
 
   } catch (err) {
+    console.error(err);
     res.status(500).json({ message: "Server error" });
   }
 });
@@ -81,12 +93,17 @@ router.post("/login", async (req, res) => {
 });
 
 
+
+
+
 // LOGOUT
 router.post("/logout", (req, res) => {
   res.clearCookie("token");
   res.json({ message: "Logged out successfully" });
 });
  
+
+
 
 //for forget password
 router.post("/forgotpassword", async (req, res) => {
@@ -97,13 +114,13 @@ router.post("/forgotpassword", async (req, res) => {
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }   
-    console.log(user);
-         await transporter.sendMail({
-      from: "vinodtyagi570@gmail.com",
-      to: email,
-      subject: "Password Reset",
-      text: `Click the link to reset your password: http://localhost:3000/resetpassword?email=${email}` 
-    });
+    // console.log(user);
+    //      await transporter.sendMail({
+    //   from: "vinodtyagi570@gmail.com",
+    //   to: email,
+    //   subject: "Password Reset",
+    //   text: `Click the link to reset your password: http://localhost:3000/resetpassword?email=${email}` 
+    // });
       return  res.json({ message: "Password reset link has been sent to your email (simulated)." });
       
     
@@ -114,31 +131,31 @@ module.exports = router;
 
 
 
-// Add a photo
-router.post(
-  "/upload",
-  upload.single("image"),
-  async (req, res) => {
-    try {
-      const user = await User.findById(req.user.id);
+// // Add a photo
+// router.post(
+//   "/upload",
+//   upload.single("image"),
+//   async (req, res) => {
+//     try {
+//       const user = await User.findById(req.user.id);
 
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
+//       if (!user) {
+//         return res.status(404).json({ message: "User not found" });
+//       }
 
-      user.image = {
-        url: req.file.path,      
-        public_id: req.file.filename
-      };
+//       user.image = {
+//         url: req.file.path,      
+//         public_id: req.file.filename
+//       };
 
-      await user.save();
+//       await user.save();
 
-      res.json({
-        message: "Image uploaded successfully",
-        image: user.image
-      });
-    } catch (err) {
-      res.status(500).json({ message: "Server error" });
-    }
-  }
-);
+//       res.json({
+//         message: "Image uploaded successfully",
+//         image: user.image
+//       });
+//     } catch (err) {
+//       res.status(500).json({ message: "Server error" });
+//     }
+//   }
+// );
