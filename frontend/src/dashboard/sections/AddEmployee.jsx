@@ -3,10 +3,13 @@ import { UserPlus } from "lucide-react";
 
 const AddEmployee = () => {
   const [formData, setFormData] = useState({
+    employeeId: "",
     name: "",
     email: "",
+    phone: "",
     role: "",
     department: "",
+    joiningDate: "",
     status: "Active",
   });
 
@@ -17,7 +20,6 @@ const AddEmployee = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     console.log("Employee Data:", formData);
-    // TODO: API call or further logic
   };
 
   return (
@@ -33,6 +35,19 @@ const AddEmployee = () => {
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-5">
+
+        {/* Employee ID */}
+        <div className="flex flex-col">
+          <label className="text-sm text-gray-700 mb-1">Employee ID</label>
+          <input
+            type="text"
+            name="employeeId"
+            value={formData.employeeId}
+            onChange={handleChange}
+            placeholder="Enter employee ID"
+            className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          />
+        </div>
 
         {/* Name */}
         <div className="flex flex-col">
@@ -62,6 +77,19 @@ const AddEmployee = () => {
           />
         </div>
 
+        {/* Phone */}
+        <div className="flex flex-col">
+          <label className="text-sm text-gray-700 mb-1">Phone Number</label>
+          <input
+            type="text"
+            name="phone"
+            value={formData.phone}
+            onChange={handleChange}
+            placeholder="Enter phone number"
+            className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          />
+        </div>
+
         {/* Role */}
         <div className="flex flex-col">
           <label className="text-sm text-gray-700 mb-1">Role</label>
@@ -88,6 +116,18 @@ const AddEmployee = () => {
             value={formData.department}
             onChange={handleChange}
             placeholder="Enter department"
+            className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          />
+        </div>
+
+        {/* Joining Date */}
+        <div className="flex flex-col">
+          <label className="text-sm text-gray-700 mb-1">Joining Date</label>
+          <input
+            type="date"
+            name="joiningDate"
+            value={formData.joiningDate}
+            onChange={handleChange}
             className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
           />
         </div>

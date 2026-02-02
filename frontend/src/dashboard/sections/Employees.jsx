@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Search, Users } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Employees = () => {
   console.log("Employees component rendered");    
