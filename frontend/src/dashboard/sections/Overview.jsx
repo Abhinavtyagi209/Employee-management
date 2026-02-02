@@ -6,9 +6,25 @@ import {
     UserMinus,
     Clock,
 } from "lucide-react";
-import { Link } from "react-router-dom";
-
+import {useEffect,useState} from "react";
+import axios from "axios";
+ 
 const Overview = () => {
+     const [employees, setEmployees] = useState([]);
+
+    useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        const res = await axios.get("http://localhost:3000/employee/show");
+        setEmployees(res.data);
+        console.log("Fetched employees:", res.data);  
+      } catch (error) {
+        console.error("Error fetching employees:", error);
+      }
+    };
+
+    fetchEmployees();
+  }, []);
     return (
         <section className="bg-liner-to-br from-slate-50 to-gray-100 rounded-xl shadow-lg p-8">
 
@@ -39,7 +55,7 @@ const Overview = () => {
                         Total Employees
                     </p>
                     <p className="text-3xl font-bold text-gray-900 mt-1">
-                        120
+                        {employees.length}
                     </p>
                 </Link>
 
@@ -56,7 +72,7 @@ const Overview = () => {
                         New Joiners
                     </p>
                     <p className="text-3xl font-bold text-gray-900 mt-1">
-                        15
+                        0;
                     </p>
                 </Link>
 
@@ -73,7 +89,7 @@ const Overview = () => {
                         Pending Tasks
                     </p>
                     <p className="text-3xl font-bold text-gray-900 mt-1">
-                        8
+                        0
                     </p>
                 </Link>
 
@@ -90,7 +106,7 @@ const Overview = () => {
                         Inactive Accounts
                     </p>
                     <p className="text-3xl font-bold text-gray-900 mt-1">
-                        5
+                        0
                     </p>
                 </Link>
 

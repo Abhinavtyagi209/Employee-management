@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+
 
 function SignIn() {
   const navigate = useNavigate();
@@ -16,37 +18,9 @@ function SignIn() {
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
 
-    try {
-      const res = await fetch("http://localhost:3000/user/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        credentials: "include", // IMPORTANT for cookies
-        body: JSON.stringify(formData)
-      });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        alert(data.message || "Login failed");
-        return;
-      }
-
-      // Role-based redirect
-      if (data.user.role === "admin") {
-        navigate("/admin/dashboard");
-      } else {
-        navigate("/employee/dashboard");
-      }
-
-    } catch (error) {
-      alert("Server error");
-    }
-  };
+  
   
   return (
     <div style={styles.container}>
@@ -87,7 +61,9 @@ function SignIn() {
               required
             />
 
-            <button type="submit" style={styles.submitButton}>
+            <button type="submit" style={styles.submitButton} onClick={() => {
+              funct();  
+            }}> 
               Sign In
             </button>
           </form>
@@ -96,6 +72,14 @@ function SignIn() {
             Don't have an account?{" "}
             <span style={styles.link} onClick={() => navigate("/signup")}>
               Sign Up
+            </span>
+            <br />
+            <br />
+             <span style={styles.link} onClick={() =>{
+             funct();
+             alert("If the email exists, a password reset link has been sent.");  
+             }}>
+              Forgot Password?
             </span>
           </p>
         </div>

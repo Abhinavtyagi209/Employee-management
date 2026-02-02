@@ -1,7 +1,23 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Search, Clock, RefreshCcw } from "lucide-react";
+  
+const fetchEmployees = async () => {
+      try {
+        const res = await axios.get("http://localhost:3000/dashboard/show");
+        setEmployees(res.data);
+        console.log("Fetched employees:", res.data);  
+      } catch (error) {
+        console.error("Error fetching employees:", error);
+      }
+useEffect({
 
+})
+
+
+
+}
 const ActivityLog = () => {
+
   return (
     <section className="bg-white rounded-lg shadow-md p-6">
 
