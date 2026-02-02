@@ -14,6 +14,13 @@ import Roles from "../dashboard/sections/Roles";
 import ActivityLog from "../dashboard/sections/ActivityLog";
 import Settings from "../dashboard/sections/Settings";
 import AddEmployee from "../dashboard/sections/AddEmployee";
+import NewJoiners from "../dashboard/sections/NewJoiners";
+import PendingTasks from "../dashboard/sections/PendingTasks";
+import InactiveAccounts from "../dashboard/sections/InactiveAccounts";
+import AssignTask from "../dashboard/sections/Task Management/AssignTask";
+import TaskList from "../dashboard/sections/Task Management/TaskList";
+import TaskManagementLayout from "../dashboard/sections/Task Management/TaskManagementLayout";
+import NotificationsPage from "../dashboard/notificationSection/NotificationPage";
 
 
 const route = createBrowserRouter([
@@ -22,37 +29,37 @@ const route = createBrowserRouter([
         element: <App />,
         children: [
             {
-                path: '/',
+                index: true,
                 element: <HomePage />
             },
             {
-                path: '/signin',
+                path: 'signin',
                 element: <SignInPage />
             },
             {
-                path: '/signup',
+                path: 'signup',
                 element: <SignUpPage />
             },
             {
-                path: '/privacy-policy',
+                path: 'privacy-policy',
                 element: <PrivacyPolicy />
             },
             {
-                path: '/terms-conditions',
+                path: 'terms-conditions',
                 element: <TermsConditions />
             },
             {
-                path: '/refund-policy',
+                path: 'refund-policy',
                 element: <RefundPolicy />
             },
             {
-                path: '/contact-us',
+                path: 'contact-us',
                 element: <ContactUs />
             }
         ]
     },
     {
-        path: "dashboard",
+        path: "/dashboard",
         element: <DashboardLayout />,
         children: [
             {
@@ -78,6 +85,40 @@ const route = createBrowserRouter([
             {
                 path: 'add',
                 element: <AddEmployee />
+            },
+            {
+                path: 'newjoiners',
+                element: <NewJoiners />
+            },
+            {
+                path: 'pending',
+                element: <PendingTasks />
+            },
+            {
+                path: 'inactive',
+                element: <InactiveAccounts />
+            },
+            {
+                path: "notifications",
+                element: <NotificationsPage />
+            },
+            {
+                path: "/dashboard/tasks",
+                element: <TaskManagementLayout />,
+                children: [
+                    {
+                        path: "assign",
+                        element: <AssignTask />
+                    },
+                    {
+                        path: "list",
+                        element: <TaskList />
+                    },
+                    {
+                        index: true,
+                        element: <AssignTask />
+                    }
+                ]
             }
         ]
     }
