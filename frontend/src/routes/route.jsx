@@ -20,6 +20,11 @@ import InactiveAccounts from "../dashboard/sections/InactiveAccounts";
 import AssignTask from "../dashboard/sections/Task Management/AssignTask";
 import TaskList from "../dashboard/sections/Task Management/TaskList";
 import TaskManagementLayout from "../dashboard/sections/Task Management/TaskManagementLayout";
+import EmployeeDashboardLayout from "../dashboard/employeeDashboard/EmployeeDashboardLayout";
+import EmployeeOverview from "../dashboard/employeeDashboard/sections/EmployeeOverview";
+import Messages from "../dashboard/employeeDashboard/sections/Messages";
+import MyTask from "../dashboard/employeeDashboard/sections/MyTasks";
+import Profile from "../dashboard/employeeDashboard/sections/Profile";
 import NotificationsPage from "../dashboard/notificationSection/NotificationPage";
 
 
@@ -119,6 +124,32 @@ const route = createBrowserRouter([
                         element: <AssignTask />
                     }
                 ]
+            }
+        ]
+    },
+    {
+        path: "/employee/dashboard",
+        element: <EmployeeDashboardLayout />,
+        children: [
+            {
+                index: true,
+                element: <EmployeeOverview />
+            },
+            {
+                path: "messages",
+                element: <Messages />
+            },
+            {
+                path: "tasks",
+                element: <MyTask />
+            },
+            {
+                path: "profile",
+                element: <Profile />
+            },
+            {
+                path: "Settings",
+                element: <Settings />
             }
         ]
     }
