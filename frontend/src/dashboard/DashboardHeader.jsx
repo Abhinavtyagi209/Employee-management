@@ -7,11 +7,12 @@ import {
 import { Link } from "react-router-dom";
 import NotificationBell from "./notificationSection/NotificationBell";
 
+
 const DashboardHeader = () => {
   return (
     <div className="flex items-center justify-between bg-white p-5 shadow-sm rounded-sm">
 
-      {/* 🔍 Search */}
+      {/* Search */}
       <div className="relative w-60">
         <Search
           size={20}
@@ -24,12 +25,12 @@ const DashboardHeader = () => {
         />
       </div>
 
-      {/* 👉 Actions */}
+      {/* Actions */}
       <div className="flex items-center space-x-3">
 
         <NotificationBell />
 
-        {/* ➕ Add Employee */}
+        {/* Add Employee */}
         <Link
           to="/dashboard/add"
           className="bg-indigo-600 text-white font-medium px-4 py-2 rounded hover:bg-indigo-700 transition flex items-center gap-2"
@@ -38,7 +39,7 @@ const DashboardHeader = () => {
           Add Employee
         </Link>
 
-        {/* 🚪 Logout */}
+        {/* Logout */}
         <button className="bg-red-500 text-white font-medium px-4 py-2 rounded hover:bg-red-600 transition flex items-center gap-2">
           <LogOut size={16} />
           Logout
