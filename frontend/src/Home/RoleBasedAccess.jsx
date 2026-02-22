@@ -9,7 +9,7 @@ const RoleBasedAccess = () => {
         {/* Section Header */}
         <h2 className="text-4xl font-extrabold text-gray-900">
           Complete{' '}
-          <span className="bg-clip-text text-transparent bg-liner-to-r from-green-500 via-teal-500 to-cyan-500">
+          <span className="bg-clip-text text-transparent bg-gradient-to-r from-green-500 via-teal-500 to-cyan-500">
             Employee Lifecycle Management
           </span>
         </h2>

@@ -22,10 +22,12 @@ import TaskList from "../dashboard/sections/Task Management/TaskList";
 import TaskManagementLayout from "../dashboard/sections/Task Management/TaskManagementLayout";
 import EmployeeDashboardLayout from "../dashboard/employeeDashboard/EmployeeDashboardLayout";
 import EmployeeOverview from "../dashboard/employeeDashboard/sections/EmployeeOverview";
-import Messages from "../dashboard/employeeDashboard/sections/Messages";
 import MyTask from "../dashboard/employeeDashboard/sections/MyTasks";
 import Profile from "../dashboard/employeeDashboard/sections/Profile";
 import NotificationsPage from "../dashboard/notificationSection/NotificationPage";
+import CreateJob from "../dashboard/sections/job/CreateJob";
+import ViewApplication from "../dashboard/sections/job/ViewApplication";
+import Messages from "../dashboard/chat/Message";
 
 
 const route = createBrowserRouter([
@@ -74,6 +76,18 @@ const route = createBrowserRouter([
             {
                 path: 'employees',
                 element: <Employees />
+            },
+            {
+                path: 'messages',
+                element: <Messages/>
+            },
+            {
+                path: "jobs/create",
+                element: <CreateJob />
+            },
+            {
+                path: "jobs/applications",
+                element: <ViewApplication />
             },
             {
                 path: 'roles',
@@ -153,7 +167,6 @@ const route = createBrowserRouter([
             }
         ]
     }
-
 ])
 
 export default route
