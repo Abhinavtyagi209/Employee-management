@@ -73,4 +73,4 @@ const Input = ({ label, defaultValue }) => (
   </div>
 );
 
-export default EditProfileDrawer;
+export default EditProfileDrawer
