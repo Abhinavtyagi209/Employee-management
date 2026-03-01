@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import ChatList from "../chat/ChatList";
-import ChatWindow from "../chat/ChatWindow";
+import ChatList from "./ChatList";
+import ChatWindow from "./ChatWindow";
 
 const Messages = () => {
   const [activeChat, setActiveChat] = useState(null);

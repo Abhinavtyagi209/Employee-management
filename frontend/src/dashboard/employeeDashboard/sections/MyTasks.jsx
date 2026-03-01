@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-const tasksData = [
+const initialTasks = [
     {
         id: 1,
         title: "Fix login bug",
@@ -9,7 +9,6 @@ const tasksData = [
         status: "Pending",
         description: "Resolve login issue where users are unable to authenticate.",
         dueDate: "2026-02-15",
-        assignedBy: "Admin",
     },
     {
         id: 2,
@@ -18,7 +17,6 @@ const tasksData = [
         status: "Pending",
         description: "Integrate backend APIs with frontend.",
         dueDate: "2026-02-20",
-        assignedBy: "Tech Lead",
     },
     {
         id: 3,
@@ -27,7 +25,6 @@ const tasksData = [
         status: "Pending",
         description: "Improve database performance and response time.",
         dueDate: "2026-02-22",
-        assignedBy: "Senior Dev",
     },
     {
         id: 4,
@@ -36,37 +33,8 @@ const tasksData = [
         status: "Completed",
         description: "Improve profile page UI and responsiveness.",
         dueDate: "2026-02-10",
-        assignedBy: "Team Lead",
-    },
-    {
-        id: 5,
-        title: "Write unit tests",
-        priority: "Low",
-        status: "Completed",
-        description: "Add unit test cases for core modules.",
-        dueDate: "2026-02-12",
-        assignedBy: "QA Lead",
-    },
-    {
-        id: 6,
-        title: "Dashboard UI fix",
-        priority: "Medium",
-        status: "Completed",
-        description: "Fix alignment and spacing issues on dashboard.",
-        dueDate: "2026-02-11",
-        assignedBy: "Admin",
-    },
-    {
-        id: 7,
-        title: "Deploy production build",
-        priority: "High",
-        status: "Completed",
-        description: "Deploy latest stable build to production.",
-        dueDate: "2026-02-13",
-        assignedBy: "DevOps",
     },
 ];
-
 
 const priorityStyles = {
     High: "bg-red-100 text-red-600",
@@ -86,7 +54,19 @@ const MyTask = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const urlFilter = searchParams.get("filter");
 
+    const [tasks, setTasks] = useState([]);
     const [filter, setFilter] = useState("All");
+
+    useEffect(() => {
+        const storedTasks = localStorage.getItem("tasks");
+
+        if (!storedTasks) {
+            localStorage.setItem("tasks", JSON.stringify(initialTasks));
+            setTasks(initialTasks);
+        } else {
+            setTasks(JSON.parse(storedTasks));
+        }
+    }, []);
 
     useEffect(() => {
         if (urlFilter === "pending") setFilter("Pending");
@@ -94,27 +74,36 @@ const MyTask = () => {
         else setFilter("All");
     }, [urlFilter]);
 
-    const filteredTasks =
-        filter === "All"
-            ? tasksData
-            : tasksData.filter((task) => task.status === filter);
-
     const handleFilterChange = (type) => {
         setFilter(type);
         setSearchParams({ filter: type.toLowerCase() });
     };
 
+    const handleMarkCompleted = (id) => {
+        const updatedTasks = tasks.map((task) =>
+            task.id === id ? { ...task, status: "Completed" } : task
+        );
+
+        setTasks(updatedTasks);
+        localStorage.setItem("tasks", JSON.stringify(updatedTasks));
+    };
+
+    const filteredTasks =
+        filter === "All"
+            ? tasks
+            : tasks.filter((task) => task.status === filter);
+
     return (
         <section className="space-y-8">
-            {/* Header */}
             <div>
-                <h1 className="text-3xl font-extrabold text-gray-900">My Tasks</h1>
+                <h1 className="text-3xl font-extrabold text-gray-900">
+                    My Tasks
+                </h1>
                 <p className="text-gray-500 mt-1">
                     Track and manage your assigned work
                 </p>
             </div>
 
-            {/* Filters */}
             <div className="flex gap-3">
                 {FILTERS.map((type) => (
                     <button
@@ -132,31 +121,27 @@ const MyTask = () => {
                 ))}
             </div>
 
-            {/* Task Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredTasks.map((task) => (
                     <div
                         key={task.id}
                         className="bg-white rounded-2xl shadow-sm p-6 space-y-4 hover:shadow-lg transition"
                     >
-                        {/* Title */}
                         <h3 className="text-lg font-semibold text-gray-900">
                             {task.title}
                         </h3>
 
-                        {/* Priority & Status */}
                         <div className="flex items-center justify-between">
                             <span
                                 className={`px-3 py-1 rounded-full text-xs font-medium ${priorityStyles[task.priority]}`}
                             >
-                                {task.priority} Priority
+                                {task.priority}
                             </span>
                             <span className="text-sm text-gray-500">
                                 {task.status}
                             </span>
                         </div>
 
-                        {/* Description */}
                         <p className="text-sm text-gray-600 leading-relaxed">
                             <span className="font-medium text-gray-700">
                                 Description:
@@ -164,7 +149,6 @@ const MyTask = () => {
                             {task.description}
                         </p>
 
-                        {/* Meta Info */}
                         <div className="flex justify-between text-sm text-gray-500">
                             <span>
                                 <strong className="text-gray-700">
@@ -172,20 +156,22 @@ const MyTask = () => {
                                 </strong>{" "}
                                 {task.dueDate}
                             </span>
-                            <span>
-                                <strong className="text-gray-700">
-                                    Assigned By:
-                                </strong>{" "}
-                                {task.assignedBy}
-                            </span>
                         </div>
 
-                        {/* Progress */}
                         <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
                             <div
                                 className={`h-full transition-all duration-500 ${progressStyles[task.status]}`}
                             />
                         </div>
+
+                        {task.status !== "Completed" && (
+                            <button
+                                onClick={() => handleMarkCompleted(task.id)}
+                                className="w-full mt-3 bg-green-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition"
+                            >
+                                Mark as Completed
+                            </button>
+                        )}
                     </div>
                 ))}
             </div>

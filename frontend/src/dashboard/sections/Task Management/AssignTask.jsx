@@ -1,6 +1,14 @@
 import React, { useState } from "react";
 import { ClipboardPlus } from "lucide-react";
 
+const employees = [
+  { id: 1, name: "Amit Sharma" },
+  { id: 2, name: "Priya Verma" },
+  { id: 3, name: "Rahul Singh" },
+  { id: 4, name: "Sneha Patel" },
+  { id: 5, name: "Vikram Mehta" },
+];
+
 const AssignTask = () => {
   const [taskData, setTaskData] = useState({
     taskId: "",
@@ -10,8 +18,17 @@ const AssignTask = () => {
     dueDate: "",
   });
 
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
+
   const handleChange = (e) => {
     setTaskData({ ...taskData, [e.target.name]: e.target.value });
+  };
+
+  const handleEmployeeSelect = (name) => {
+    setTaskData({ ...taskData, assignedTo: name });
+    setSearchTerm(name);
+    setShowDropdown(false);
   };
 
   const handleSubmit = (e) => {
@@ -25,7 +42,6 @@ const AssignTask = () => {
 
     console.log("Assigned Task:", newTask);
 
-    // Reset form
     setTaskData({
       taskId: "",
       title: "",
@@ -33,7 +49,13 @@ const AssignTask = () => {
       priority: "",
       dueDate: "",
     });
+
+    setSearchTerm("");
   };
+
+  const filteredEmployees = employees.filter((emp) =>
+    emp.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <section className="bg-white rounded-lg shadow-md p-6">
@@ -46,7 +68,6 @@ const AssignTask = () => {
         </h2>
       </div>
 
-      {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-5">
 
         {/* Task ID */}
@@ -59,7 +80,7 @@ const AssignTask = () => {
             name="taskId"
             value={taskData.taskId}
             onChange={handleChange}
-            placeholder="TASK-005"
+            placeholder="TASK-001"
             className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
             required
           />
@@ -75,29 +96,49 @@ const AssignTask = () => {
             name="title"
             value={taskData.title}
             onChange={handleChange}
-            placeholder="Enter task title"
             className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
             required
           />
         </div>
 
-        {/* Assign To */}
-        <div>
+        {/* Assign To - Searchable */}
+        <div className="relative">
           <label className="text-sm text-gray-700 mb-1 block">
-            Assign To (Role)
+            Assign To (Employee Name)
           </label>
-          <select
-            name="assignedTo"
-            value={taskData.assignedTo}
-            onChange={handleChange}
+
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setShowDropdown(true);
+            }}
+            onFocus={() => setShowDropdown(true)}
+            placeholder="Search employee..."
             className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
             required
-          >
-            <option value="">Select role</option>
-            <option value="Admin">Admin</option>
-            <option value="Manager">Manager</option>
-            <option value="Staff">Staff</option>
-          </select>
+          />
+
+          {showDropdown && searchTerm && (
+            <ul className="absolute z-10 w-full bg-white border rounded mt-1 max-h-40 overflow-y-auto shadow-md">
+              {filteredEmployees.length > 0 ? (
+                filteredEmployees.map((emp) => (
+                  <li
+                    key={emp.id}
+                    onClick={() => handleEmployeeSelect(emp.name)}
+                    className="px-3 py-2 hover:bg-indigo-100 cursor-pointer"
+                  >
+                    {emp.name}
+                  </li>
+                ))
+              ) : (
+                <li className="px-3 py-2 text-gray-500">
+                  No employee found
+                </li>
+              )}
+            </ul>
+          )}
         </div>
 
         {/* Priority */}
