@@ -1,89 +1,102 @@
-import React from "react";
-import { UserCircle } from "lucide-react";
+import React, { useEffect, useState, useRef } from "react";
+import axios from "axios";
 import MessageInput from "./MessageInput";
 
-const dummyMessages = [
-  { id: 1, sender: "me", text: "Hello!", time: "10:30 AM" },
-  { id: 2, sender: "other", text: "Hi, how are you?", time: "10:31 AM" },
-  { id: 3, sender: "me", text: "All good 👍", time: "10:32 AM" },
-];
+axios.defaults.withCredentials = true;
 
 const ChatWindow = ({ activeChat }) => {
+  const [messages, setMessages] = useState([]);
+  const [currentUserId, setCurrentUserId] = useState(null);
+  const bottomRef = useRef(null);
+
+  // 🔥 Get logged in user ID from backend (JWT)
+  useEffect(() => {
+    axios
+      .get("http://localhost:3000/emp/me1")
+      .then((res) => setCurrentUserId(res.data.userId))
+      .catch((err) => console.log(err));
+  }, []);
+
+  // 🔥 Fetch messages
+  useEffect(() => {
+    if (!activeChat) return;
+
+    axios
+      .get(`http://localhost:3000/emp/messages/${activeChat._id}`)
+      .then((res) => setMessages(res.data))
+      .catch((err) => console.log(err));
+  }, [activeChat]);
+
+  // 🔥 Auto scroll to latest message
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  // 🔥 Send message
+  const handleSendMessage = async (text) => {
+    if (!text.trim()) return;
+
+    try {
+      const res = await axios.post(
+        "http://localhost:3000/emp/messages",
+        {
+          receiverId: activeChat._id,
+          text,
+        }
+      );
+
+      setMessages((prev) => [...prev, res.data]);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   if (!activeChat) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-liner-to-br from-gray-50 to-gray-100">
-        <UserCircle size={54} className="text-gray-300 mb-4" />
-        <p className="text-gray-600 text-lg font-semibold">
-          Select a conversation
-        </p>
-        <p className="text-sm text-gray-400 mt-1">
-          Choose an employee or HR to start chatting
-        </p>
+      <div className="flex-1 flex items-center justify-center">
+        Select a conversation
       </div>
     );
   }
 
   return (
-    <div className="flex-1 flex flex-col bg-linear-to-br from-gray-50 to-gray-100">
+    <div className="flex-1 flex flex-col h-full">
 
       {/* Header */}
-      <div className="sticky top-0 z-10 flex items-center gap-3 px-6 py-4 bg-white/80 backdrop-blur-md border-b border-gray-200">
-        <div className="w-11 h-11 bg-indigo-100 rounded-2xl flex items-center justify-center shadow-sm">
-          <UserCircle className="text-indigo-600" size={22} />
-        </div>
-        <div>
-          <h3 className="font-semibold text-gray-900">
-            {activeChat.name}
-          </h3>
-          <p className="text-xs text-green-600">Online</p>
-        </div>
+      <div className="p-4 border-b font-semibold">
+        {activeChat.name}
       </div>
 
       {/* Messages */}
-      <div className="flex-1 p-6 space-y-4 overflow-y-auto scroll-smooth">
+      <div className="flex-1 p-4 overflow-y-auto bg-gray-100">
+        {messages.map((msg) => {
+          const isMine = msg.senderId === currentUserId;
 
-        {dummyMessages.map((msg) => (
-          <div
-            key={msg.id}
-            className={`flex animate-fade-in ${
-              msg.sender === "me" ? "justify-end" : "justify-start"
-            }`}
-          >
-            <div className="flex flex-col max-w-xs md:max-w-md">
-              
-              {/* Bubble */}
+          return (
+            <div
+              key={msg._id}
+              className={`flex mb-2 ${
+                isMine ? "justify-end" : "justify-start"
+              }`}
+            >
               <div
-                className={`px-4 py-2.5 rounded-2xl text-sm shadow-md
-                transition-all duration-300
-                ${
-                  msg.sender === "me"
-                    ? "bg-indigo-600 text-white rounded-br-none"
-                    : "bg-white text-gray-800 rounded-bl-none"
+                className={`px-4 py-2 rounded-lg max-w-xs ${
+                  isMine
+                    ? "bg-blue-500 text-white"
+                    : "bg-gray-300 text-black"
                 }`}
               >
                 {msg.text}
               </div>
-
-              {/* Time */}
-              <span
-                className={`text-[10px] mt-1 ${
-                  msg.sender === "me"
-                    ? "text-right text-gray-500"
-                    : "text-left text-gray-500"
-                }`}
-              >
-                {msg.time}
-              </span>
-
             </div>
-          </div>
-        ))}
-
+          );
+        })}
+        <div ref={bottomRef}></div>
       </div>
 
       {/* Input */}
-      <div className="border-t border-gray-200 bg-white">
-        <MessageInput />
+      <div className="p-3 border-t bg-white">
+        <MessageInput onSend={handleSendMessage} />
       </div>
     </div>
   );

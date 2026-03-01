@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ClipboardPlus } from "lucide-react";
-
+import axios from "axios";
 const AssignTask = () => {
   const [taskData, setTaskData] = useState({
     taskId: "",
@@ -14,26 +14,37 @@ const AssignTask = () => {
     setTaskData({ ...taskData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+ const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    const newTask = {
-      id: Date.now(),
-      ...taskData,
-      status: "Pending",
-    };
-
-    console.log("Assigned Task:", newTask);
-
-    // Reset form
-    setTaskData({
-      taskId: "",
-      title: "",
-      assignedTo: "",
-      priority: "",
-      dueDate: "",
-    });
+  const newTask = {
+    id: Date.now(),
+    ...taskData,
+    status: "Pending",
   };
+
+  try {
+    const res = await axios.post("http://localhost:3000/emp/addTask",
+      
+      {
+      name: taskData.assignedTo,
+      task: newTask,
+    },
+    { withCredentials: true });
+
+    console.log("Server response:", res.data);
+  } catch (err) {
+    console.error("Error assigning task:", err);
+  }
+
+  setTaskData({
+    taskId: "",
+    title: "",
+    assignedTo: "",
+    priority: "",
+    dueDate: "",
+  });
+};
 
   return (
     <section className="bg-white rounded-lg shadow-md p-6">
@@ -80,27 +91,20 @@ const AssignTask = () => {
             required
           />
         </div>
-
-        {/* Assign To */}
         <div>
           <label className="text-sm text-gray-700 mb-1 block">
             Assign To (Role)
           </label>
-          <select
+          <input
+            type="text"
             name="assignedTo"
             value={taskData.assignedTo}
             onChange={handleChange}
+            placeholder="Name"
             className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
             required
-          >
-            <option value="">Select role</option>
-            <option value="Admin">Admin</option>
-            <option value="Manager">Manager</option>
-            <option value="Staff">Staff</option>
-          </select>
-        </div>
-
-        {/* Priority */}
+          /> 
+           </div>
         <div>
           <label className="text-sm text-gray-700 mb-1 block">
             Priority

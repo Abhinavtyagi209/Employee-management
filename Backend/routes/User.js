@@ -4,8 +4,10 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const nodemailer =  require("nodemailer");
-
 const Dashboard = require("../models/dashboard");
+
+
+require("dotenv").config();
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -82,9 +84,16 @@ router.post("/login", async (req, res) => {
       sameSite: "strict",
       maxAge: 24 * 60 * 60 * 1000
     });
+    if(user.email === process.env.HR_EMAIL){
+      return res.json({
+        message: "Login successful",
+        user: { id: user._id, name: user.name, role: "HR" }
+      });
+    }
+    else
     res.json({
       message: "Login successful",
-      user: { id: user._id, name: user.name, role: user.role }
+      user: { id: user._id, name: user.name, role: "Employee" }
     });
 
   } catch (err) {

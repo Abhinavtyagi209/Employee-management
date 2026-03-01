@@ -6,11 +6,14 @@ const UserRouter  = require("./routes/User");
 const cors = require("cors");   
 const employee = require("./routes/Employee.js");
 const dashboard = require("./routes/Dashboard.js");
-
+const emp = require("./routes/EmployeeDashboard.js");
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+const cookieParser = require("cookie-parser");
+app.use(cookieParser());
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected" + process.env.MONGO_URI))
@@ -25,7 +28,7 @@ app.use(express.json());
 app.use("/user",UserRouter);  
 app.use("/employee", employee);
 app.use("/dashboard", dashboard);
-
+app.use("/emp", emp);
 
 
 
