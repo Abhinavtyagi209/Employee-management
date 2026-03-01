@@ -32,23 +32,20 @@ function EmployeeSidebar() {
           className="group flex items-center justify-between px-4 py-3 rounded-xl hover:bg-indigo-50 transition"
         >
           <div className="flex items-center gap-3">
-            <Home size={20} className="text-gray-700" />
+            <Home size={20} />
             Overview
           </div>
-          <ChevronRight
-            size={18}
-            className="text-gray-500 group-hover:text-indigo-600"
-          />
+          <ChevronRight size={18} className="text-gray-500 group-hover:text-indigo-600" />
         </Link>
 
         {/* My Tasks */}
         <div>
           <button
             onClick={toggleTaskMenu}
-            className="flex items-center justify-between w-full px-4 py-3 rounded-xl hover:bg-indigo-50 transition text-gray-700 font-medium"
+            className="flex items-center justify-between w-full px-4 py-3 rounded-xl hover:bg-indigo-50 transition"
           >
             <div className="flex items-center gap-3">
-              <BookCheck size={20} className="text-gray-700" />
+              <BookCheck size={20} />
               My Tasks
             </div>
             <ChevronRight
@@ -63,7 +60,7 @@ function EmployeeSidebar() {
             <div className="flex flex-col ml-8 mt-1 space-y-1">
               <Link
                 to="/employee/dashboard/tasks"
-                className="px-3 py-2 rounded hover:bg-indigo-50 transition text-gray-700"
+                className="px-3 py-2 rounded hover:bg-indigo-50 transition"
               >
                 Task List
               </Link>
@@ -77,7 +74,7 @@ function EmployeeSidebar() {
           className="group flex items-center justify-between px-4 py-3 rounded-xl hover:bg-indigo-50 transition"
         >
           <div className="flex items-center gap-3">
-            <MessageSquare size={20} className="text-gray-700" />
+            <MessageSquare size={20} />
             Messages
           </div>
           <ChevronRight size={18} className="text-gray-500 group-hover:text-indigo-600" />
@@ -89,7 +86,7 @@ function EmployeeSidebar() {
           className="group flex items-center justify-between px-4 py-3 rounded-xl hover:bg-indigo-50 transition"
         >
           <div className="flex items-center gap-3">
-            <User size={20} className="text-gray-700" />
+            <User size={20} />
             My Profile
           </div>
           <ChevronRight size={18} className="text-gray-500 group-hover:text-indigo-600" />
@@ -101,7 +98,7 @@ function EmployeeSidebar() {
           className="group flex items-center justify-between px-4 py-3 rounded-xl hover:bg-indigo-50 transition"
         >
           <div className="flex items-center gap-3">
-            <Settings size={20} className="text-gray-700" />
+            <Settings size={20} />
             Settings
           </div>
           <ChevronRight size={18} className="text-gray-500 group-hover:text-indigo-600" />
