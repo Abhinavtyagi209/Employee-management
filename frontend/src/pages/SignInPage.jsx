@@ -65,11 +65,11 @@ const handleForgotPassword = async () => {
         return;
       }
 
-      if (data.user.role === "admin") {
+      if (data.user.role === "HR") {
         navigate("/dashboard");
       } else {
           
-        navigate("/dashboard");
+        navigate("/employee/dashboard");
       }
     } catch (err) {
       alert("Server error");

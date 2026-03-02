@@ -1,182 +1,197 @@
-import React, { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import React, { useState } from "react";
+import { ClipboardPlus } from "lucide-react";
+import axios from "axios";
 
-const initialTasks = [
-    {
-        id: 1,
-        title: "Fix login bug",
-        priority: "High",
-        status: "Pending",
-        description: "Resolve login issue where users are unable to authenticate.",
-        dueDate: "2026-02-15",
-    },
-    {
-        id: 2,
-        title: "API integration",
-        priority: "High",
-        status: "Pending",
-        description: "Integrate backend APIs with frontend.",
-        dueDate: "2026-02-20",
-    },
-    {
-        id: 3,
-        title: "Optimize database queries",
-        priority: "Medium",
-        status: "Pending",
-        description: "Improve database performance and response time.",
-        dueDate: "2026-02-22",
-    },
-    {
-        id: 4,
-        title: "Update profile UI",
-        priority: "Medium",
-        status: "Completed",
-        description: "Improve profile page UI and responsiveness.",
-        dueDate: "2026-02-10",
-    },
+const employees = [
+  { id: 1, name: "Amit Sharma" },
+  { id: 2, name: "Priya Verma" },
+  { id: 3, name: "Rahul Singh" },
+  { id: 4, name: "Sneha Patel" },
+  { id: 5, name: "Vikram Mehta" },
 ];
 
-const priorityStyles = {
-    High: "bg-red-100 text-red-600",
-    Medium: "bg-yellow-100 text-yellow-600",
-    Low: "bg-green-100 text-green-600",
-};
+const AssignTask = () => {
+  const [taskData, setTaskData] = useState({
+    taskId: "",
+    title: "",
+    assignedTo: "",
+    priority: "",
+    dueDate: "",
+  });
 
-const progressStyles = {
-    Pending: "w-1/4 bg-red-500",
-    "In Progress": "w-1/2 bg-yellow-500",
-    Completed: "w-full bg-green-500",
-};
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
 
-const FILTERS = ["All", "Pending", "Completed"];
+  const handleChange = (e) => {
+    setTaskData({ ...taskData, [e.target.name]: e.target.value });
+  };
 
-const MyTask = () => {
-    const [searchParams, setSearchParams] = useSearchParams();
-    const urlFilter = searchParams.get("filter");
+  const handleEmployeeSelect = (name) => {
+    setTaskData({ ...taskData, assignedTo: name });
+    setSearchTerm(name);
+    setShowDropdown(false);
+  };
 
-    const [tasks, setTasks] = useState([]);
-    const [filter, setFilter] = useState("All");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-    useEffect(() => {
-        const storedTasks = localStorage.getItem("tasks");
-
-        if (!storedTasks) {
-            localStorage.setItem("tasks", JSON.stringify(initialTasks));
-            setTasks(initialTasks);
-        } else {
-            setTasks(JSON.parse(storedTasks));
-        }
-    }, []);
-
-    useEffect(() => {
-        if (urlFilter === "pending") setFilter("Pending");
-        else if (urlFilter === "completed") setFilter("Completed");
-        else setFilter("All");
-    }, [urlFilter]);
-
-    const handleFilterChange = (type) => {
-        setFilter(type);
-        setSearchParams({ filter: type.toLowerCase() });
+    const newTask = {
+      id: Date.now(),
+      ...taskData,
+      status: "Pending",
     };
 
-    const handleMarkCompleted = (id) => {
-        const updatedTasks = tasks.map((task) =>
-            task.id === id ? { ...task, status: "Completed" } : task
-        );
+    try {
+      const res = await axios.post(
+        "http://localhost:3000/emp/addTask",
+        {
+          name: taskData.assignedTo,
+          task: newTask,
+        },
+        { withCredentials: true }
+      );
 
-        setTasks(updatedTasks);
-        localStorage.setItem("tasks", JSON.stringify(updatedTasks));
-    };
+      console.log("Server response:", res.data);
+      alert("Task assigned successfully ✅");
+    } catch (err) {
+      console.error("Error assigning task:", err);
+      alert("Failed to assign task ❌");
+    }
 
-    const filteredTasks =
-        filter === "All"
-            ? tasks
-            : tasks.filter((task) => task.status === filter);
+    // Reset form
+    setTaskData({
+      taskId: "",
+      title: "",
+      assignedTo: "",
+      priority: "",
+      dueDate: "",
+    });
+    setSearchTerm("");
+  };
 
-    return (
-        <section className="space-y-8">
-            <div>
-                <h1 className="text-3xl font-extrabold text-gray-900">
-                    My Tasks
-                </h1>
-                <p className="text-gray-500 mt-1">
-                    Track and manage your assigned work
-                </p>
-            </div>
+  const filteredEmployees = employees.filter((emp) =>
+    emp.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
-            <div className="flex gap-3">
-                {FILTERS.map((type) => (
-                    <button
-                        key={type}
-                        onClick={() => handleFilterChange(type)}
-                        className={`px-4 py-2 rounded-full text-sm font-medium transition
-                        ${
-                            filter === type
-                                ? "bg-indigo-600 text-white"
-                                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                        }`}
-                    >
-                        {type}
-                    </button>
-                ))}
-            </div>
+  return (
+    <section className="bg-white rounded-lg shadow-md p-6">
+      {/* Header */}
+      <div className="flex items-center space-x-3 mb-6">
+        <ClipboardPlus size={26} className="text-indigo-600" />
+        <h2 className="text-2xl font-bold text-gray-800">Assign Task</h2>
+      </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredTasks.map((task) => (
-                    <div
-                        key={task.id}
-                        className="bg-white rounded-2xl shadow-sm p-6 space-y-4 hover:shadow-lg transition"
-                    >
-                        <h3 className="text-lg font-semibold text-gray-900">
-                            {task.title}
-                        </h3>
+      <form onSubmit={handleSubmit} className="space-y-5">
 
-                        <div className="flex items-center justify-between">
-                            <span
-                                className={`px-3 py-1 rounded-full text-xs font-medium ${priorityStyles[task.priority]}`}
-                            >
-                                {task.priority}
-                            </span>
-                            <span className="text-sm text-gray-500">
-                                {task.status}
-                            </span>
-                        </div>
+        {/* Task ID */}
+        <div>
+          <label className="text-sm text-gray-700 mb-1 block">Task ID</label>
+          <input
+            type="text"
+            name="taskId"
+            value={taskData.taskId}
+            onChange={handleChange}
+            placeholder="TASK-001"
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
+            required
+          />
+        </div>
 
-                        <p className="text-sm text-gray-600 leading-relaxed">
-                            <span className="font-medium text-gray-700">
-                                Description:
-                            </span>{" "}
-                            {task.description}
-                        </p>
+        {/* Title */}
+        <div>
+          <label className="text-sm text-gray-700 mb-1 block">Task Title</label>
+          <input
+            type="text"
+            name="title"
+            value={taskData.title}
+            onChange={handleChange}
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
+            required
+          />
+        </div>
 
-                        <div className="flex justify-between text-sm text-gray-500">
-                            <span>
-                                <strong className="text-gray-700">
-                                    Due Date:
-                                </strong>{" "}
-                                {task.dueDate}
-                            </span>
-                        </div>
+        {/* Assign To - Searchable */}
+        <div className="relative">
+          <label className="text-sm text-gray-700 mb-1 block">
+            Assign To (Employee Name)
+          </label>
 
-                        <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <div
-                                className={`h-full transition-all duration-500 ${progressStyles[task.status]}`}
-                            />
-                        </div>
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setShowDropdown(true);
+            }}
+            onFocus={() => setShowDropdown(true)}
+            placeholder="Search employee..."
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
+            required
+          />
 
-                        {task.status !== "Completed" && (
-                            <button
-                                onClick={() => handleMarkCompleted(task.id)}
-                                className="w-full mt-3 bg-green-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition"
-                            >
-                                Mark as Completed
-                            </button>
-                        )}
-                    </div>
-                ))}
-            </div>
-        </section>
-    );
+          {showDropdown && searchTerm && (
+            <ul className="absolute z-10 w-full bg-white border rounded mt-1 max-h-40 overflow-y-auto shadow-md">
+              {filteredEmployees.length > 0 ? (
+                filteredEmployees.map((emp) => (
+                  <li
+                    key={emp.id}
+                    onClick={() => handleEmployeeSelect(emp.name)}
+                    className="px-3 py-2 hover:bg-indigo-100 cursor-pointer"
+                  >
+                    {emp.name}
+                  </li>
+                ))
+              ) : (
+                <li className="px-3 py-2 text-gray-500">
+                  No employee found
+                </li>
+              )}
+            </ul>
+          )}
+        </div>
+
+        {/* Priority */}
+        <div>
+          <label className="text-sm text-gray-700 mb-1 block">Priority</label>
+          <select
+            name="priority"
+            value={taskData.priority}
+            onChange={handleChange}
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
+            required
+          >
+            <option value="">Select priority</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+
+        {/* Due Date */}
+        <div>
+          <label className="text-sm text-gray-700 mb-1 block">Due Date</label>
+          <input
+            type="date"
+            name="dueDate"
+            value={taskData.dueDate}
+            onChange={handleChange}
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
+            required
+          />
+        </div>
+
+        {/* Submit */}
+        <div className="text-right">
+          <button
+            type="submit"
+            className="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition"
+          >
+            Assign Task
+          </button>
+        </div>
+      </form>
+    </section>
+  );
 };
 
-export default MyTask;
+export default AssignTask;

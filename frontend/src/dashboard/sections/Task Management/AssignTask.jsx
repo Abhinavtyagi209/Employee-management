@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ClipboardPlus } from "lucide-react";
+import axios from "axios";
 
 const employees = [
   { id: 1, name: "Amit Sharma" },
@@ -31,7 +32,7 @@ const AssignTask = () => {
     setShowDropdown(false);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const newTask = {
@@ -40,8 +41,24 @@ const AssignTask = () => {
       status: "Pending",
     };
 
-    console.log("Assigned Task:", newTask);
+    try {
+      const res = await axios.post(
+        "http://localhost:3000/emp/addTask",
+        {
+          name: taskData.assignedTo,
+          task: newTask,
+        },
+        { withCredentials: true }
+      );
 
+      console.log("Server response:", res.data);
+      alert("Task assigned successfully ✅");
+    } catch (err) {
+      console.error("Error assigning task:", err);
+      alert("Failed to assign task ❌");
+    }
+
+    // Reset form
     setTaskData({
       taskId: "",
       title: "",
@@ -49,7 +66,6 @@ const AssignTask = () => {
       priority: "",
       dueDate: "",
     });
-
     setSearchTerm("");
   };
 
@@ -59,22 +75,17 @@ const AssignTask = () => {
 
   return (
     <section className="bg-white rounded-lg shadow-md p-6">
-
       {/* Header */}
       <div className="flex items-center space-x-3 mb-6">
         <ClipboardPlus size={26} className="text-indigo-600" />
-        <h2 className="text-2xl font-bold text-gray-800">
-          Assign Task
-        </h2>
+        <h2 className="text-2xl font-bold text-gray-800">Assign Task</h2>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
 
         {/* Task ID */}
         <div>
-          <label className="text-sm text-gray-700 mb-1 block">
-            Task ID
-          </label>
+          <label className="text-sm text-gray-700 mb-1 block">Task ID</label>
           <input
             type="text"
             name="taskId"
@@ -88,9 +99,7 @@ const AssignTask = () => {
 
         {/* Title */}
         <div>
-          <label className="text-sm text-gray-700 mb-1 block">
-            Task Title
-          </label>
+          <label className="text-sm text-gray-700 mb-1 block">Task Title</label>
           <input
             type="text"
             name="title"
@@ -143,9 +152,7 @@ const AssignTask = () => {
 
         {/* Priority */}
         <div>
-          <label className="text-sm text-gray-700 mb-1 block">
-            Priority
-          </label>
+          <label className="text-sm text-gray-700 mb-1 block">Priority</label>
           <select
             name="priority"
             value={taskData.priority}
@@ -162,9 +169,7 @@ const AssignTask = () => {
 
         {/* Due Date */}
         <div>
-          <label className="text-sm text-gray-700 mb-1 block">
-            Due Date
-          </label>
+          <label className="text-sm text-gray-700 mb-1 block">Due Date</label>
           <input
             type="date"
             name="dueDate"
@@ -184,7 +189,6 @@ const AssignTask = () => {
             Assign Task
           </button>
         </div>
-
       </form>
     </section>
   );
