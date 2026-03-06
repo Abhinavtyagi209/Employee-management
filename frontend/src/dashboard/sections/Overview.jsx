@@ -74,7 +74,7 @@ const Overview = () => {
                         New Joiners
                     </p>
                     <p className="text-3xl font-bold text-gray-900 mt-1">
-                        0;
+                        0
                     </p>
                 </Link>
 

@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 const Employees = () => {
   console.log("Employees component rendered");    
   const [employees, setEmployees] = useState([]);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     const fetchEmployees = async () => {
@@ -20,6 +21,9 @@ const Employees = () => {
 
     fetchEmployees();
   }, []);
+  const filteredEmployees = employees.filter((emp) =>
+    emp.name.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <section className="bg-white rounded-lg shadow-md p-6">
@@ -39,14 +43,17 @@ const Employees = () => {
             />
             <input
               type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               placeholder="Search employees..."
               className="pl-10 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-400"
             />
           </div>
 
-          <button className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">
+          <Link to="/dashboard/add"
+          className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">
             + Add Employee
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -65,7 +72,7 @@ const Employees = () => {
           </thead>
 
           <tbody>
-            {employees.map((emp, index) => (
+            {filteredEmployees.map((emp, index) => (
               <tr key={emp._id} className="border-b">
                 <td className="px-4 py-3">{index + 1}</td>
                 <td className="px-4 py-3">{emp.name}</td>
