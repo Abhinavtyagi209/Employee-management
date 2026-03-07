@@ -8,7 +8,7 @@ const f1 = async (req, res) => {
  try {
     const userID = req.userID ;
     console.log("User ID from request:", userID);   
-    const taskDoc = await Task.findOne({ userID });
+    const taskDoc = await Task.findOne({ userID :userID });
     console.log("Fetched task document:", taskDoc);
     res.json({
       tasks: taskDoc?.tasks || []

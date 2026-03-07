@@ -12,12 +12,20 @@ const Message = require("../models/message");
 router.post("/addTask", auth, async (req, res) => {
   try {
     const { task } = req.body;
-    const userID = req.userID;  
 
-    if (!task || !task.title) {
-      return res.status(400).json({ error: "task.title required" });
+    if (!task || !task.title || !task.assignedTo) {
+      return res.status(400).json({ error: "task.title and assignedTo required" });
     }
-    console.log("UserID from token:", userID);
+    const user = await User.findOne({ name: task.assignedTo });
+     
+    if (!user) {
+      return res.status(404).json({ error: "Employee not found" });
+    }
+
+    const userID = user._id;
+
+    console.log("UserID:", userID);
+    console.log("Task:", task.title);
 
     const updatedTaskDoc = await Task.findOneAndUpdate(
       { userID },
@@ -35,7 +43,6 @@ router.post("/addTask", auth, async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-
 
 
 //--------------------------------------------------
