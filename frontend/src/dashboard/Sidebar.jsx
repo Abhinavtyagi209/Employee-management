@@ -10,6 +10,8 @@ import {
   BookCheck,
   Briefcase,
   MessageSquare,
+  Calendar,
+  Video
 } from "lucide-react";
 
 function Sidebar() {
@@ -24,9 +26,15 @@ function Sidebar() {
     setJobMenuOpen(!jobMenuOpen);
   };
 
+  const [meetingMenuOpen, setMeetingMenuOpen] = useState(false);
+
+  const toggleMeetingMenu = () => {
+    setMeetingMenuOpen(!meetingMenuOpen);
+  };
+
   return (
     <aside className="w-64 h-screen bg-white border-r border-gray-300 shadow-md">
-      
+
       {/* Header */}
       <div className="px-6 py-6 border-b border-gray-300">
         <h2 className="text-2xl font-extrabold text-indigo-600">
@@ -60,9 +68,8 @@ function Sidebar() {
             </div>
             <ChevronRight
               size={18}
-              className={`transition-transform ${
-                taskMenuOpen ? "rotate-90" : ""
-              }`}
+              className={`transition-transform ${taskMenuOpen ? "rotate-90" : ""
+                }`}
             />
           </button>
 
@@ -96,9 +103,8 @@ function Sidebar() {
             </div>
             <ChevronRight
               size={18}
-              className={`transition-transform ${
-                jobMenuOpen ? "rotate-90" : ""
-              }`}
+              className={`transition-transform ${jobMenuOpen ? "rotate-90" : ""
+                }`}
             />
           </button>
 
@@ -142,6 +148,53 @@ function Sidebar() {
           </div>
           <ChevronRight size={18} className="text-gray-500 group-hover:text-indigo-600" />
         </Link>
+
+        <Link
+          to="/dashboard/calendar"
+          className="group flex items-center justify-between px-4 py-3 rounded-xl hover:bg-indigo-50 transition"
+        >
+          <div className="flex items-center gap-3">
+            <Calendar size={20} />
+            Calendar
+          </div>
+          <ChevronRight size={18} className="text-gray-500 group-hover:text-indigo-600" />
+        </Link>
+
+        {/* Meetings */}
+        <div>
+          <button
+            onClick={toggleMeetingMenu}
+            className="flex items-center justify-between w-full px-4 py-3 rounded-xl hover:bg-indigo-50 transition"
+          >
+            <div className="flex items-center gap-3">
+              <Video size={20} />
+              Meetings
+            </div>
+            <ChevronRight
+              size={18}
+              className={`transition-transform ${meetingMenuOpen ? "rotate-90" : ""
+                }`}
+            />
+          </button>
+
+          {meetingMenuOpen && (
+            <div className="flex flex-col ml-8 mt-1 space-y-1">
+              <Link
+                to="/dashboard/meetings/create"
+                className="px-3 py-2 rounded hover:bg-indigo-50"
+              >
+                Create Meeting
+              </Link>
+
+              <Link
+                to="/dashboard/meetings/view"
+                className="px-3 py-2 rounded hover:bg-indigo-50"
+              >
+                View Meetings
+              </Link>
+            </div>
+          )}
+        </div>
 
         {/* Roles */}
         <Link

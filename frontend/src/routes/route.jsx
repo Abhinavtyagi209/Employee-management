@@ -28,6 +28,11 @@ import NotificationsPage from "../dashboard/notificationSection/NotificationPage
 import CreateJob from "../dashboard/sections/job/CreateJob";
 import ViewApplication from "../dashboard/sections/job/ViewApplication";
 import Messages from "../dashboard/chat/Message";
+import CalendarPage from "../dashboard/sections/Calendar";
+import CreateMeeting from "../dashboard/sections/CreateMeeting";
+import ViewMeetings from "../dashboard/sections/ViewMeetings";
+
+
 
 
 const route = createBrowserRouter([
@@ -80,6 +85,18 @@ const route = createBrowserRouter([
             {
                 path: 'messages',
                 element: <Messages/>
+            },
+            {
+                path: 'calendar',
+                element: <CalendarPage />
+            },
+            {
+                path: 'meetings/create',
+                element: <CreateMeeting/>
+            },
+            {
+                path: 'meetings/view',
+                element: <ViewMeetings/>
             },
             {
                 path: "jobs/create",
@@ -156,6 +173,14 @@ const route = createBrowserRouter([
             {
                 path: "tasks",
                 element: <MyTask />
+            },
+            {
+                path: "meetings/create",
+                element: <CreateMeeting/>
+            },
+            {
+                path: 'meetings/view',
+                element: <ViewMeetings/>
             },
             {
                 path: "profile",
