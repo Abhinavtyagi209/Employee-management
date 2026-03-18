@@ -36,4 +36,30 @@ const f2 = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 }
-module.exports = {f1 , f2};
+
+
+
+const alltasks = async (req,res) =>{
+  try {
+    const alltask = []
+    const tasks = await Task.find();
+    console.log("Fetched all tasks:", tasks);
+    for(let i=0;i<tasks.length;i++){
+      for(let j = 0 ; j<tasks[i].tasks.length ; j++)
+      { 
+       const t = {title : tasks[i].tasks[j].title , priority : tasks[i].tasks[j].priority};
+       alltask.push(t); 
+      }}
+      console.log(alltask); 
+    res.status(200).json({
+      success: true,
+      tasks: alltask,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+}
+module.exports = {f1 , f2 , alltasks};

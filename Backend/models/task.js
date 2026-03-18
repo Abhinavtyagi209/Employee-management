@@ -7,10 +7,21 @@ const taskSchema = new mongoose.Schema({
     required: true,
     unique: true  
   },
-  tasks: {
-    type: [String],
-    default: []
-  }
+
+  tasks: [
+    {
+      title: {
+        type: String,
+        required: true
+      },
+      priority: {
+        type: String,
+        enum: ["High", "Medium", "Low"],
+        default: "Medium"
+      }
+    }
+  ]
+
 }, { timestamps: true });
 
-module.exports = mongoose.model("Task", taskSchema);
+module.exports = mongoose.model("Task11", taskSchema);
