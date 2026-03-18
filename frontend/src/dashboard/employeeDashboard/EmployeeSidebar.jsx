@@ -7,13 +7,19 @@ import {
   Settings,
   ChevronRight,
   BookCheck,
+  Video
 } from "lucide-react";
 
 function EmployeeSidebar() {
   const [taskMenuOpen, setTaskMenuOpen] = useState(false);
+  const [meetingMenuOpen, setMeetingMenuOpen] = useState(false);
 
   const toggleTaskMenu = () => {
     setTaskMenuOpen(!taskMenuOpen);
+  };
+
+  const toggleMeetingMenu = () => {
+    setMeetingMenuOpen(!meetingMenuOpen);
   };
 
   return (
@@ -79,6 +85,43 @@ function EmployeeSidebar() {
           </div>
           <ChevronRight size={18} className="text-gray-500 group-hover:text-indigo-600" />
         </Link>
+
+        {/* Meetings */}
+        <div>
+          <button
+            onClick={toggleMeetingMenu}
+            className="flex items-center justify-between w-full px-4 py-3 rounded-xl hover:bg-indigo-50 transition"
+          >
+            <div className="flex items-center gap-3">
+              <Video size={20} />
+              Meetings
+            </div>
+            <ChevronRight
+              size={18}
+              className={`text-gray-500 transition-transform ${
+                meetingMenuOpen ? "rotate-90" : ""
+              }`}
+            />
+          </button>
+
+          {meetingMenuOpen && (
+            <div className="flex flex-col ml-8 mt-1 space-y-1">
+              <Link
+                to="/employee/dashboard/meetings/create"
+                className="px-3 py-2 rounded hover:bg-indigo-50 transition"
+              >
+                Create Meeting
+              </Link>
+
+              <Link
+                to="/employee/dashboard/meetings/view"
+                className="px-3 py-2 rounded hover:bg-indigo-50 transition"
+              >
+                View Meetings
+              </Link>
+            </div>
+          )}
+        </div>
 
         {/* Profile */}
         <Link

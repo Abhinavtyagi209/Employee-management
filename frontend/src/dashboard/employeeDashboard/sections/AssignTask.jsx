@@ -1,7 +1,7 @@
 import React from "react";
 import { X } from "lucide-react";
 
-const EditProfileDrawer = ({ open, onClose }) => {
+const AssignTask = ({ open, onClose }) => {
   if (!open) return null;
 
   return (
@@ -73,4 +73,4 @@ const Input = ({ label, defaultValue }) => (
   </div>
 );
 
-export default EditProfileDrawer
+export default AssignTask
