@@ -1,105 +1,101 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { ClipboardPlus } from "lucide-react";
 import axios from "axios";
 
-const employees = [
-  { id: 1, name: "Amit Sharma" },
-  { id: 2, name: "Priya Verma" },
-  { id: 3, name: "Rahul Singh" },
-  { id: 4, name: "Sneha Patel" },
-  { id: 5, name: "Vikram Mehta" },
-];
-
 const AssignTask = () => {
+  const [employees, setEmployees] = useState([]);
   const [taskData, setTaskData] = useState({
-    taskId: "",
     title: "",
     assignedTo: "",
-    priority: "",
-    dueDate: "",
   });
 
   const [searchTerm, setSearchTerm] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
 
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        const res = await axios.get(
+          "http://localhost:3000/employee/show",
+          { withCredentials: true }
+        );
+        setEmployees(res.data);
+      } catch (err) {
+        console.error("Error fetching employees:", err);
+      }
+    };
+
+    fetchEmployees();
+  }, []);
+
   const handleChange = (e) => {
     setTaskData({ ...taskData, [e.target.name]: e.target.value });
   };
 
-  const handleEmployeeSelect = (name) => {
-    setTaskData({ ...taskData, assignedTo: name });
-    setSearchTerm(name);
+  const handleEmployeeSelect = (emp) => {
+    setTaskData({ ...taskData, assignedTo: emp.name });
+    setSearchTerm(emp.name);
     setShowDropdown(false);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const newTask = {
-      id: Date.now(),
-      ...taskData,
-      status: "Pending",
-    };
+    if (!taskData.title ) {
+      alert("Task title required");
+      return;
+    }
+    if(!taskData.assignedTo)
+    {
+      alert("Please select the employee to assign the task");
+      return;
+    }
 
     try {
-      const res = await axios.post(
+      await axios.post(
         "http://localhost:3000/emp/addTask",
         {
-          name: taskData.assignedTo,
-          task: newTask,
+          task: {
+            title: taskData.title,
+            assignedTo: taskData.assignedTo,
+          },
         },
         { withCredentials: true }
       );
 
-      console.log("Server response:", res.data);
-      alert("Task assigned successfully ✅");
-    } catch (err) {
-      console.error("Error assigning task:", err);
-      alert("Failed to assign task ❌");
-    }
+      alert("Task added successfully ✅");
 
-    // Reset form
-    setTaskData({
-      taskId: "",
-      title: "",
-      assignedTo: "",
-      priority: "",
-      dueDate: "",
-    });
-    setSearchTerm("");
+      setTaskData({
+        title: "",
+        assignedTo: "",
+      });
+      setSearchTerm("");
+    } catch (err) {
+      console.error(err);
+      alert("Failed to add task ❌");
+    }
   };
 
   const filteredEmployees = employees.filter((emp) =>
-    emp.name.toLowerCase().includes(searchTerm.toLowerCase())
+    emp.name?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
-    <section className="bg-white rounded-lg shadow-md p-6">
-      {/* Header */}
+    <section className="bg-white rounded-lg shadow-md p-6 max-w-xl mx-auto">
       <div className="flex items-center space-x-3 mb-6">
         <ClipboardPlus size={26} className="text-indigo-600" />
-        <h2 className="text-2xl font-bold text-gray-800">Assign Task</h2>
+        <h2 className="text-2xl font-bold text-gray-800">
+          Assign Task
+        </h2>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
 
-        {/* Task ID */}
-        <div>
-          <label className="text-sm text-gray-700 mb-1 block">Task ID</label>
-          <input
-            type="text"
-            name="taskId"
-            value={taskData.taskId}
-            onChange={handleChange}
-            placeholder="TASK-001"
-            className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
-            required
-          />
-        </div>
-
         {/* Title */}
         <div>
-          <label className="text-sm text-gray-700 mb-1 block">Task Title</label>
+          <label className="text-sm text-gray-700 mb-1 block">
+            Task Title
+          </label>
           <input
             type="text"
             name="title"
@@ -110,7 +106,7 @@ const AssignTask = () => {
           />
         </div>
 
-        {/* Assign To - Searchable */}
+        {/* Assign To */}
         <div className="relative">
           <label className="text-sm text-gray-700 mb-1 block">
             Assign To (Employee Name)
@@ -126,7 +122,6 @@ const AssignTask = () => {
             onFocus={() => setShowDropdown(true)}
             placeholder="Search employee..."
             className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
-            required
           />
 
           {showDropdown && searchTerm && (
@@ -134,8 +129,8 @@ const AssignTask = () => {
               {filteredEmployees.length > 0 ? (
                 filteredEmployees.map((emp) => (
                   <li
-                    key={emp.id}
-                    onClick={() => handleEmployeeSelect(emp.name)}
+                    key={emp._id}
+                    onClick={() => handleEmployeeSelect(emp)}
                     className="px-3 py-2 hover:bg-indigo-100 cursor-pointer"
                   >
                     {emp.name}
@@ -150,36 +145,6 @@ const AssignTask = () => {
           )}
         </div>
 
-        {/* Priority */}
-        <div>
-          <label className="text-sm text-gray-700 mb-1 block">Priority</label>
-          <select
-            name="priority"
-            value={taskData.priority}
-            onChange={handleChange}
-            className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
-            required
-          >
-            <option value="">Select priority</option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
-          </select>
-        </div>
-
-        {/* Due Date */}
-        <div>
-          <label className="text-sm text-gray-700 mb-1 block">Due Date</label>
-          <input
-            type="date"
-            name="dueDate"
-            value={taskData.dueDate}
-            onChange={handleChange}
-            className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
-            required
-          />
-        </div>
-
         {/* Submit */}
         <div className="text-right">
           <button
@@ -189,6 +154,7 @@ const AssignTask = () => {
             Assign Task
           </button>
         </div>
+
       </form>
     </section>
   );

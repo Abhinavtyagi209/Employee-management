@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const User = require("../models/User");
 const Task = require("../models/task");
-const { f1, f2 } = require("../controller/employee.js");
+const { f1, f2 , alltasks } = require("../controller/employee.js");
 const auth = require("../middleware/userid.js");   // middleware that reads JWT
 const Message = require("../models/message"); 
 //---------------------------------------
@@ -11,32 +11,55 @@ const Message = require("../models/message");
 
 router.post("/addTask", auth, async (req, res) => {
   try {
-    const { task } = req.body;
-    const userID = req.userID;  
 
-    if (!task || !task.title) {
-      return res.status(400).json({ error: "task.title required" });
+    const { task } = req.body;
+
+    if (!task || !task.title || !task.assignedTo) {
+      return res.status(400).json({ 
+        error: "task.title and assignedTo required" 
+      });
     }
-    console.log("UserID from token:", userID);
+
+    const user = await User.findOne({ name: task.assignedTo });
+     console.log("Employee found:", user);   
+    if (!user) {
+      return res.status(404).json({ error: "Employee not found" });
+    }
+
+    const userID = user._id;
+
+    console.log("UserID:", userID);
+    console.log("Task:", task.title);
+    console.log("Priority:", task.priority);
 
     const updatedTaskDoc = await Task.findOneAndUpdate(
       { userID },
-      { $push: { tasks: task.title } },
+      {
+        $push: {
+          tasks: {
+            title: task.title,
+            priority: task.priority || "Medium"
+          }
+        }
+      },
       { upsert: true, new: true }
     );
-
+    console.log("Updated Task Document:", updatedTaskDoc);
     res.json({
       message: "Task added successfully",
       data: updatedTaskDoc
     });
 
   } catch (err) {
+
     console.error(err);
-    res.status(500).json({ error: err.message });
+
+    res.status(500).json({
+      error: err.message
+    });
+
   }
 });
-
-
 
 //--------------------------------------------------
 // GET TASKS
@@ -101,5 +124,8 @@ router.get("/messages/:receiverId", auth, async (req, res) => {
 
   res.json(messages);
 }); 
+
+
+router.get("/alltasks",  alltasks);
 
 module.exports = router;
