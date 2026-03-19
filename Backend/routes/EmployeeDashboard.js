@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const User = require("../models/User");
 const Task = require("../models/task");
-const { f1, f2 , alltasks } = require("../controller/employee.js");
+const { addTASK , getTask , alltasks } = require("../controller/employee.js");
 const auth = require("../middleware/userid.js");   // middleware that reads JWT
 const Message = require("../models/message"); 
 //---------------------------------------
@@ -64,14 +64,14 @@ router.post("/addTask", auth, async (req, res) => {
 //--------------------------------------------------
 // GET TASKS
 //--------------------------------------------------
-router.get("/getTasks", auth, f1);
+router.get("/getTasks", auth, addTASK);
 
 
 
 //--------------------------------------------------
 // TOGGLE TASK
 //--------------------------------------------------
-router.patch("/toggleTask", auth, f2);
+router.patch("/toggleTask", auth, getTask);
 
 
 
