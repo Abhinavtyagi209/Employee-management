@@ -4,7 +4,7 @@ const Task = require("../models/task");
 const User = require("../models/User");
  
 
-const f1 = async (req, res) => {
+const addTASK = async (req, res) => {
  try {
     const userID = req.userID ;
     console.log("User ID from request:", userID);   
@@ -19,7 +19,7 @@ const f1 = async (req, res) => {
   }
 }
 
-const f2 = async (req, res) => {
+const getTask = async (req, res) => {
   try {
     const { name, index } = req.body;
 
@@ -62,4 +62,4 @@ const alltasks = async (req,res) =>{
     });
   }
 }
-module.exports = {f1 , f2 , alltasks};
+module.exports = {addTASK, getTask , alltasks};
