@@ -4,6 +4,8 @@ import axios from "axios";
 const AssignTask = () => {
   const [tasks, setTasks] = useState([]);
 
+  if (!open) return null;
+
   useEffect(() => {
     const fetchTasks = async () => {
       try {
