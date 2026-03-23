@@ -10,6 +10,7 @@ import employee from "./routes/Employee.js";
 import dashboard from "./routes/Dashboard.js";
 import emp from "./routes/EmployeeDashboard.js";
 import meetingRoutes from "./routes/Meeting.js";
+import notifications from "./routes/notifications.js"; 
 
 dotenv.config();
 
@@ -31,6 +32,7 @@ app.use("/employee", employee);
 app.use("/dashboard", dashboard);
 app.use("/emp", emp);
 app.use("/api/meetings", meetingRoutes);
+app.use("/api/notifications", notifications);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
