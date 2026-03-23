@@ -21,7 +21,6 @@ function SignIn() {
 
 
   
-  
   return (
     <div style={styles.container}>
       <nav style={styles.navbar}>
@@ -62,8 +61,8 @@ function SignIn() {
             />
 
             <button type="submit" style={styles.submitButton} onClick={() => {
-              funct();  
-            }}> 
+              funct();
+            }}>
               Sign In
             </button>
           </form>
@@ -75,10 +74,9 @@ function SignIn() {
             </span>
             <br />
             <br />
-             <span style={styles.link} onClick={() =>{
-             funct();
-             alert("If the email exists, a password reset link has been sent.");  
-             }}>
+            <span
+              style={styles.link}
+            >
               Forgot Password?
             </span>
           </p>

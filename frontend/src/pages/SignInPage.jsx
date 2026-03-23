@@ -13,36 +13,9 @@ const SignInPage = () => {
   const isFormValid = () => {
     return email.trim().length > 0 && password.trim().length >= 8;
   };
-const handleForgotPassword = async () => {
-  const email1 = prompt("Please enter your registered email address:");
-
-  if (!email1) return;
-
-  try {
-    const res = await fetch("http://localhost:3000/user/forgotpassword", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include", // same as axios { withCredentials: true }
-      body: JSON.stringify({ email: email1 }),
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      alert(data.message || "Error occurred");
-      return;
-    }
-
-    alert(data.message);
-  } catch (error) {
-    alert("Server error");
-  }
-};
 
   const handleSubmit = async (e) => {
-    e.preventDefault(); // ✅ REQUIRED
+    e.preventDefault();
 
     if (!isFormValid()) return;
 
@@ -68,7 +41,6 @@ const handleForgotPassword = async () => {
       if (data.user.role === "HR") {
         navigate("/dashboard");
       } else {
-          
         navigate("/employee/dashboard");
       }
     } catch (err) {
@@ -77,7 +49,7 @@ const handleForgotPassword = async () => {
       setLoading(false);
     }
   };
-  
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
@@ -123,10 +95,11 @@ const handleForgotPassword = async () => {
               Remember Me
             </label>
 
-            <Link className="text-indigo-600 hover:underline" onClick={() => {
-              console.log("ha");
-              handleForgotPassword(); 
-            }}>
+            {/* ✅ Only navigation */}
+            <Link
+              to="/forgotPassword"
+              className="text-indigo-600 hover:underline"
+            >
               Forgot Password?
             </Link>
           </div>

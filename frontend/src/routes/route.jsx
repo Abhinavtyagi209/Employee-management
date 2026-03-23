@@ -31,6 +31,7 @@ import Messages from "../dashboard/chat/Message";
 import CalendarPage from "../dashboard/sections/Calendar";
 import CreateMeeting from "../dashboard/sections/CreateMeeting";
 import ViewMeetings from "../dashboard/sections/ViewMeetings";
+import ForgotPassword from "../pages/ForgetPassword";
 
 
 
@@ -51,6 +52,10 @@ const route = createBrowserRouter([
             {
                 path: 'signup',
                 element: <SignUpPage />
+            },
+            {
+                path: '/forgotPassword',
+                element: <ForgotPassword />
             },
             {
                 path: 'privacy-policy',
@@ -84,7 +89,7 @@ const route = createBrowserRouter([
             },
             {
                 path: 'messages',
-                element: <Messages/>
+                element: <Messages />
             },
             {
                 path: 'calendar',
@@ -92,11 +97,11 @@ const route = createBrowserRouter([
             },
             {
                 path: 'meetings/create',
-                element: <CreateMeeting/>
+                element: <CreateMeeting />
             },
             {
                 path: 'meetings/view',
-                element: <ViewMeetings/>
+                element: <ViewMeetings />
             },
             {
                 path: "jobs/create",
@@ -176,11 +181,11 @@ const route = createBrowserRouter([
             },
             {
                 path: "meetings/create",
-                element: <CreateMeeting/>
+                element: <CreateMeeting />
             },
             {
                 path: 'meetings/view',
-                element: <ViewMeetings/>
+                element: <ViewMeetings />
             },
             {
                 path: "profile",
