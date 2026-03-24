@@ -11,7 +11,8 @@ import {
   Briefcase,
   MessageSquare,
   Calendar,
-  Video
+  Video,
+  User
 } from "lucide-react";
 
 function Sidebar() {
@@ -218,6 +219,17 @@ function Sidebar() {
             Activity Log
           </div>
           <ChevronRight size={18} />
+        </Link>
+
+        <Link
+          to="/dashboard/profile"
+          className="group flex items-center justify-between px-4 py-3 rounded-xl hover:bg-indigo-50 transition"
+        >
+          <div className="flex items-center gap-3">
+            <User size={20} />
+            My Profile
+          </div>
+          <ChevronRight size={18} className="text-gray-500 group-hover:text-indigo-600" />
         </Link>
 
         {/* Settings */}

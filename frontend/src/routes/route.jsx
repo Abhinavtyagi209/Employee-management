@@ -32,6 +32,7 @@ import CalendarPage from "../dashboard/sections/Calendar";
 import CreateMeeting from "../dashboard/sections/CreateMeeting";
 import ViewMeetings from "../dashboard/sections/ViewMeetings";
 import ForgotPassword from "../pages/ForgetPassword";
+import HRProfile from "../dashboard/sections/HRProfile";
 
 
 
@@ -118,6 +119,10 @@ const route = createBrowserRouter([
             {
                 path: 'activity',
                 element: <ActivityLog />
+            },
+            {
+                path: 'profile',
+                element: <HRProfile/>
             },
             {
                 path: 'settings',
