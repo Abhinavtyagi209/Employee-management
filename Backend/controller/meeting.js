@@ -1,40 +1,54 @@
 import Meeting from "../models/meeting.js";
-import Employee from "../models/User.js"; // your Employee model
-
+import Employee from "../models/User.js";
+import { createNotification } from "./notification.js"; // ✅ add
+import auth from "../middleware/userid.js"; 
 // ✅ CREATE MEETING
 export const CreateMeeting = async (req, res) => {
   try {
+    console.log("CreateMeeting called. User from auth:", req.userID); 
+
     const { title, start, end, employees, link } = req.body;
-     console.log("Received data:", { title, start, end, employees, link }); // Debug log
-    // ✅ Validation
-    if (!title || !start || !end || !employees || employees.length === 0) {
-      return res.status(400).json({ error: "All fields are required" });
-    }
+    const userid = req.userID;
 
-    if (start >= end) {
-      return res.status(400).json({ error: "End time must be greater than start time" });
-    }
+    console.log("Creating meeting. UserID from auth:", userid);
 
-    const employeeDocs = await Employee.find({ _id: { $in: employees } });
-if (employeeDocs.length !== employees.length) {
-  return res.status(400).json({ error: "Some employees not found" });
-}
-console.log("Employee documents found:", employeeDocs); // Debug log
-const employeeIds = employeeDocs.map(emp => emp._id);
-
-    // ✅ Create meeting
     const meeting = new Meeting({
       title,
       start,
       end,
-      employees: employeeIds,
+      employees,
       link,
+      createdBy: userid,
     });
 
     await meeting.save();
 
-    // ✅ Populate before sending response
-    const populatedMeeting = await meeting.populate("employees", "name email");
+    const populatedMeeting = await meeting.populate("employees createdBy");
+
+    // 🔥 ADD NOTIFICATIONS HERE
+    try {
+      // Notify all participants
+      for (let empId of employees) {
+       const a =  await createNotification({
+          title: "New Meeting Scheduled",
+          desc: `You have been added to meeting: ${title}`,
+          user: empId,
+          type: "meeting",
+        });
+        console.log("Notification created for employee:", empId, a);
+      }
+
+      // (Optional) notify creator also
+      await createNotification({
+        title: "Meeting Created",
+        desc: `You scheduled a meeting: ${title}`,
+        user: userid,
+        type: "meeting",
+      });
+
+    } catch (notifyErr) {
+      console.log("Notification Error:", notifyErr);
+    }
 
     res.status(201).json({
       message: "Meeting created",
@@ -42,7 +56,6 @@ const employeeIds = employeeDocs.map(emp => emp._id);
     });
 
   } catch (err) {
-    console.error(err);
     res.status(500).json({ error: err.message });
   }
 };
@@ -50,13 +63,34 @@ const employeeIds = employeeDocs.map(emp => emp._id);
 // ✅ GET ALL MEETINGS
 export const GetMeetings = async (req, res) => {
   try {
-    const meetings = await Meeting.find()
+    console.log("GetMeetings called. User from auth:", req.userID);
+
+    const userId = req.userID;
+
+    // ❌ FIXED HERE
+    console.log("UserID from token:", userId);
+
+    // ❗ Safety check (VERY IMPORTANT)
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized: No user ID" });
+    }
+
+    const meetings = await Meeting.find({
+      $or: [
+        { createdBy: userId },   
+        { employees: userId },   
+      ],
+    })
       .populate("employees", "name email")
+      .populate("createdBy", "name")
       .sort({ createdAt: -1 });
 
+    console.log("Fetched Meetings:", meetings);
+
     res.json(meetings);
+
   } catch (err) {
-    console.error(err);
+    console.error("ERROR IN GetMeetings:", err); 
     res.status(500).json({ error: err.message });
   }
 };
