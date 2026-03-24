@@ -7,6 +7,7 @@ const AssignTask = () => {
   const [taskData, setTaskData] = useState({
     title: "",
     assignedTo: "",
+    description: "",
   });
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -41,13 +42,16 @@ const AssignTask = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!taskData.title ) {
+    if (!taskData.title) {
       alert("Task title required");
       return;
     }
-    if(!taskData.assignedTo)
-    {
+    if (!taskData.assignedTo) {
       alert("Please select the employee to assign the task");
+      return;
+    }
+    if (!taskData.description) {
+      alert("Description required");
       return;
     }
 
@@ -58,6 +62,7 @@ const AssignTask = () => {
           task: {
             title: taskData.title,
             assignedTo: taskData.assignedTo,
+            description: taskData.description,
           },
         },
         { withCredentials: true }
@@ -103,6 +108,21 @@ const AssignTask = () => {
             onChange={handleChange}
             className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
             required
+          />
+        </div>
+
+        {/* Description */}
+        <div>
+          <label className="text-sm text-gray-700 mb-1 block">
+            Description
+          </label>
+          <textarea
+            name="description"
+            value={taskData.description}
+            onChange={handleChange}
+            placeholder="Enter task description..."
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
+            rows="3"
           />
         </div>
 
