@@ -1,7 +1,6 @@
 import { CircleX, ClipboardClock } from "lucide-react";
-import React, { useState } from "react";
-
-const employees = ["Rahul", "Aman", "Priya", "Neha"];
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 
 const CreateMeeting = () => {
   const [title, setTitle] = useState("");
@@ -10,6 +9,22 @@ const CreateMeeting = () => {
   const [employee, setEmployee] = useState("");
   const [selectedEmployees, setSelectedEmployees] = useState([]);
   const [meetingLink, setMeetingLink] = useState("");
+
+  const [employees, setEmployees] = useState([]);
+
+  useEffect(() => {
+    axios.get("http://localhost:3000/employee/show")
+      .then(res => {
+        console.log(res.data);
+
+        const empNames = res.data.map(item => item.name);
+
+        setEmployees(empNames);
+      })
+      .catch(err => {
+        console.log(err);
+      });
+  }, []);
 
   const addEmployee = () => {
     if (employee && !selectedEmployees.includes(employee)) {
@@ -55,13 +70,12 @@ const CreateMeeting = () => {
       <div className="w-full max-w-4xl bg-white shadow-lg rounded-2xl p-10 border border-gray-200">
 
         <h2 className="flex items-center justify-center gap-2 text-2xl font-semibold text-gray-800 mb-6">
-          <ClipboardClock className="text-indigo-600 w-6 h-6"/>
+          <ClipboardClock className="text-indigo-600 w-6 h-6" />
           Schedule New Meeting
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
 
-          {/* Title */}
           <div>
             <label className="block text-sm font-medium text-gray-600 mb-1">
               Meeting Title
@@ -76,7 +90,6 @@ const CreateMeeting = () => {
             />
           </div>
 
-          {/* Time */}
           <div className="grid grid-cols-2 gap-4">
             <input
               type="time"
@@ -94,7 +107,6 @@ const CreateMeeting = () => {
             />
           </div>
 
-          {/* Employee Select */}
           <div>
             <label className="block text-sm font-medium text-gray-600 mb-1">
               Add Employees
@@ -123,7 +135,6 @@ const CreateMeeting = () => {
               </button>
             </div>
 
-            {/* Selected Employees */}
             <div className="flex flex-wrap gap-2 mt-2">
               {selectedEmployees.map((emp, i) => (
                 <span
@@ -131,13 +142,14 @@ const CreateMeeting = () => {
                   className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm flex items-center gap-2"
                 >
                   {emp}
-                  <button onClick={() => removeEmployee(emp)}><CircleX /></button>
+                  <button onClick={() => removeEmployee(emp)}>
+                    <CircleX />
+                  </button>
                 </span>
               ))}
             </div>
           </div>
 
-          {/* Meeting Link */}
           <div>
             <label className="block text-sm font-medium text-gray-600 mb-1">
               Meeting Link (Google Meet / Zoom)
