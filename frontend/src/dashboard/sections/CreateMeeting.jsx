@@ -15,15 +15,12 @@ const CreateMeeting = () => {
   useEffect(() => {
     axios.get("http://localhost:3000/employee/show")
       .then(res => {
-        console.log(res.data);
-
-        const empNames = res.data.map(item => item.name);
-
+        const empNames = res.data.map(item =>
+          item.name.toLowerCase().trim()
+        );
         setEmployees(empNames);
       })
-      .catch(err => {
-        console.log(err);
-      });
+      .catch(err => console.log(err));
   }, []);
 
   const addEmployee = () => {
@@ -40,11 +37,16 @@ const CreateMeeting = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    if (selectedEmployees.length === 0) {
+      alert("Please select at least 1 employee ❗");
+      return;
+    }
+
     const newMeeting = {
       title,
       start,
       end,
-      employees: selectedEmployees,
+      employees: selectedEmployees.map(e => e.toLowerCase().trim()),
       link: meetingLink,
     };
 
@@ -55,6 +57,7 @@ const CreateMeeting = () => {
 
     localStorage.setItem("meetings", JSON.stringify(updatedMeetings));
 
+    // reset
     setTitle("");
     setStart("");
     setEnd("");
@@ -76,19 +79,14 @@ const CreateMeeting = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
 
-          <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">
-              Meeting Title
-            </label>
-            <input
-              type="text"
-              placeholder="Enter meeting title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none"
-              required
-            />
-          </div>
+          <input
+            type="text"
+            placeholder="Meeting Title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="w-full border rounded-lg px-3 py-2"
+            required
+          />
 
           <div className="grid grid-cols-2 gap-4">
             <input
@@ -108,10 +106,6 @@ const CreateMeeting = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">
-              Add Employees
-            </label>
-
             <div className="flex gap-2">
               <select
                 value={employee}
@@ -142,7 +136,7 @@ const CreateMeeting = () => {
                   className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm flex items-center gap-2"
                 >
                   {emp}
-                  <button onClick={() => removeEmployee(emp)}>
+                  <button type="button" onClick={() => removeEmployee(emp)}>
                     <CircleX />
                   </button>
                 </span>
@@ -150,24 +144,18 @@ const CreateMeeting = () => {
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">
-              Meeting Link (Google Meet / Zoom)
-            </label>
-
-            <input
-              type="url"
-              placeholder="Paste meeting link here"
-              value={meetingLink}
-              onChange={(e) => setMeetingLink(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none"
-              required
-            />
-          </div>
+          <input
+            type="url"
+            placeholder="Meeting link"
+            value={meetingLink}
+            onChange={(e) => setMeetingLink(e.target.value)}
+            className="w-full border rounded-lg px-3 py-2"
+            required
+          />
 
           <button
             type="submit"
-            className="w-full bg-indigo-600 text-white py-2.5 rounded-lg font-medium hover:bg-indigo-700 transition"
+            className="w-full bg-indigo-600 text-white py-2.5 rounded-lg"
           >
             Create Meeting
           </button>
