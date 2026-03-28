@@ -6,14 +6,23 @@ const User = require("../models/User");
 
 const addTASK = async (req, res) => {
  try {
+   const { title, description, assignedTo } = req.body;
     const userID = req.userID ;
     console.log("User ID from request:", userID);   
     const taskDoc = await Task.findOne({ userID :userID });
     console.log("Fetched task document:", taskDoc);
+     const notification = await Notification.create({
+      title: "New Task Assigned",
+      desc: `You have been assigned a new task: ${title}`,
+      user: assignedTo,       
+      type: "task",
+    });
+    console.log("your notifications is" , notification)
     res.json({
       tasks: taskDoc?.tasks || []
     });
 
+   
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

@@ -1,38 +1,76 @@
+import { useEffect, useState } from "react";
 import { CheckCircle } from "lucide-react";
 import { Link } from "react-router-dom";
-
-const notifications = [
-  {
-    id: 1,
-    title: "New task assigned",
-    desc: "HR Manager assigned you a task",
-    time: "5 mins ago",
-    unread: true,
-  },
-  {
-    id: 2,
-    title: "Employee joined",
-    desc: "Amit Sharma joined Sales Dept",
-    time: "1 hour ago",
-    unread: true,
-  },
-  {
-    id: 3,
-    title: "Task completed",
-    desc: "Task marked as completed",
-    time: "Yesterday",
-    unread: false,
-  },
-  {
-    id: 4,
-    title: "Account updated",
-    desc: "Employee profile updated",
-    time: "2 days ago",
-    unread: false,
-  },
-];
+import axios from "axios";
 
 const NotificationDropdown = ({ isOpen, closeDropdown }) => {
+  const [notifications, setNotifications] = useState([]);
+
+  // 🔹 Fetch notifications safely
+  const fetchNotifications = async () => {
+    try {
+     const res = await axios.get("http://localhost:3000/api/notifications", {
+      withCredentials: true,
+     });
+    
+     const data = res.data;
+
+
+      // ✅ FIX: always ensure array
+      if (Array.isArray(data)) {
+        setNotifications(data);
+      } else if (Array.isArray(data.notifications)) {
+        setNotifications(data.notifications);
+      } else {
+        console.error("Invalid response:", data);
+        setNotifications([]);
+      }
+    } catch (err) {
+      console.error("Fetch error:", err);
+      setNotifications([]); // ✅ prevent crash
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchNotifications();
+    }
+  }, [isOpen]);
+
+  // 🔹 Mark single as read
+  const markAsRead = async (id) => {
+    try {
+      await axios.put(`/api/notifications/${id}/read`);
+
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n._id === id ? { ...n, isRead: true } : n
+        )
+      );
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // 🔹 Mark all as read
+  const markAllAsRead = async () => {
+    try {
+      await Promise.all(
+        notifications.map((n) =>
+          !n.isRead
+            ? axios.put(`/api/notifications/${n._id}/read`)
+            : null
+        )
+      );
+
+      setNotifications((prev) =>
+        prev.map((n) => ({ ...n, isRead: true }))
+      );
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   return (
     <div
       className={`
@@ -51,46 +89,59 @@ const NotificationDropdown = ({ isOpen, closeDropdown }) => {
         <h3 className="text-sm font-semibold text-gray-900">
           Notifications
         </h3>
-        <button className="text-xs text-indigo-600 hover:underline">
+        <button
+          onClick={markAllAsRead}
+          className="text-xs text-indigo-600 hover:underline"
+        >
           Mark all as read
         </button>
       </div>
 
       {/* Notifications */}
       <ul className="max-h-95 overflow-y-auto">
-        {notifications.map((n) => (
-          <li
-            key={n.id}
-            className={`flex gap-4 px-5 py-4 border-b last:border-b-0 cursor-pointer transition ${
-              n.unread ? "bg-indigo-50" : "hover:bg-gray-50"
-            }`}
-          >
-            <span
-              className={`mt-2 h-2 w-2 rounded-full ${
-                n.unread ? "bg-indigo-600" : "bg-gray-300"
+        {/* ✅ Safe check */}
+        {!Array.isArray(notifications) || notifications.length === 0 ? (
+          <p className="text-center text-gray-500 py-4">
+            No notifications
+          </p>
+        ) : (
+          notifications.map((n) => (
+            <li
+              key={n._id}
+              onClick={() => !n.isRead && markAsRead(n._id)}
+              className={`flex gap-4 px-5 py-4 border-b last:border-b-0 cursor-pointer transition ${
+                !n.isRead ? "bg-indigo-50" : "hover:bg-gray-50"
               }`}
-            />
-
-            <div className="flex-1">
-              <p className="text-sm font-medium text-gray-900">
-                {n.title}
-              </p>
-              <p className="text-sm text-gray-600 mt-0.5">
-                {n.desc}
-              </p>
-              <p className="text-xs text-gray-400 mt-1">
-                {n.time}
-              </p>
-            </div>
-
-            {!n.unread && (
-              <CheckCircle
-                size={18}
-                className="text-green-500 mt-1"
+            >
+              <span
+                className={`mt-2 h-2 w-2 rounded-full ${
+                  !n.isRead ? "bg-indigo-600" : "bg-gray-300"
+                }`}
               />
-            )}
-          </li>
-        ))}
+
+              <div className="flex-1">
+                <p className="text-sm font-medium text-gray-900">
+                  {n.title}
+                </p>
+                <p className="text-sm text-gray-600 mt-0.5">
+                  {n.desc}
+                </p>
+                <p className="text-xs text-gray-400 mt-1">
+                  {n.createdAt
+                    ? new Date(n.createdAt).toLocaleString()
+                    : ""}
+                </p>
+              </div>
+
+              {n.isRead && (
+                <CheckCircle
+                  size={18}
+                  className="text-green-500 mt-1"
+                />
+              )}
+            </li>
+          ))
+        )}
       </ul>
 
       {/* Footer */}

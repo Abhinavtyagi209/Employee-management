@@ -68,7 +68,7 @@ function SignIn() {
           </form>
 
           <p style={styles.linkText}>
-            Don't have an account?{" "}
+            Don't have aaaaaaaaaaaan account?{" "}
             <span style={styles.link} onClick={() => navigate("/signup")}>
               Sign Up
             </span>
@@ -77,7 +77,7 @@ function SignIn() {
             <span
               style={styles.link}
             >
-              Forgot Password?
+              Forgeeeet Password?
             </span>
           </p>
         </div>
