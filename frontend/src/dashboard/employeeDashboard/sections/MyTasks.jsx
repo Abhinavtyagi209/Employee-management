@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 
-const MyTasks = () => {
+const AssignTask = () => {
   const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
+
+  if (!open) return null;
 
   useEffect(() => {
     const fetchTasks = async () => {
@@ -15,62 +16,27 @@ const MyTasks = () => {
 
         setTasks(res.data.tasks || []);
       } catch (err) {
-        console.error("Error fetching tasks:", err);
-      } finally {
-        setLoading(false);
+        console.error("Error fetching tasks", err);
       }
     };
 
     fetchTasks();
   }, []);
 
-  const handleComplete = (index) => {
-    const updatedTasks = tasks.filter((_, i) => i !== index);
-    setTasks(updatedTasks);
-  };
-
-  if (loading) {
-    return <h3 style={{ textAlign: "center" }}>Loading tasks...</h3>;
-  }
-
   return (
-    <div style={{ padding: "30px", minHeight: "100vh", background: "#f5f6fa" }}>
-      <h2 style={{ marginBottom: "20px" }}>My Tasks</h2>
+    <div className="p-6 bg-white rounded shadow">
+      <h2 className="text-xl font-bold mb-4">My Assigned Tasks</h2>
 
       {tasks.length === 0 ? (
-        <p>No tasks assigned</p>
+        <p>No tasks assigned yet.</p>
       ) : (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "20px" }}>
-          {tasks.map((task, index) => (
-            <div
-              key={index}
-              style={{
-                width: "250px",
-                padding: "20px",
-                background: "white",
-                borderRadius: "12px",
-                boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-              }}
-            >
-              <h4 style={{ marginBottom: "15px" }}>{task}</h4>
-
-              <button
-                onClick={() => handleComplete(index)}
-                style={{
-                  padding: "8px 12px",
-                  border: "none",
-                  borderRadius: "6px",
-                  backgroundColor: "#4CAF50",
-                  color: "white",
-                  cursor: "pointer",
-                  fontWeight: "bold",
-                }}
-              >
-                Completed
-              </button>
+        <div className="space-y-3">
+          {tasks.map((task) => (
+            <div key={task.id} className="border p-3 rounded">
+              <h3 className="font-semibold">{task.title}</h3>
+              <p>Priority: {task.priority}</p>
+              <p>Status: {task.status}</p>
+              <p>Due: {task.dueDate}</p>
             </div>
           ))}
         </div>
@@ -79,4 +45,4 @@ const MyTasks = () => {
   );
 };
 
-export default MyTasks; 
+export default AssignTask;

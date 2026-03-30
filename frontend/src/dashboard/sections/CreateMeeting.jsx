@@ -1,5 +1,5 @@
 import { CircleX, ClipboardClock } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
 
 const CreateMeeting = () => {
@@ -7,65 +7,79 @@ const CreateMeeting = () => {
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [employee, setEmployee] = useState("");
+  const [employees, setEmployees] = useState([]); // ✅ from backend
   const [selectedEmployees, setSelectedEmployees] = useState([]);
   const [meetingLink, setMeetingLink] = useState("");
 
-  const [employees, setEmployees] = useState([]);
+  const token = localStorage.getItem("token");
+
+  // ✅ FETCH EMPLOYEES FROM BACKEND
+  const fetchEmployees = async () => {
+    try {
+      const res = await axios.get("http://localhost:3000/employee/show", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setEmployees(res.data);
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
   useEffect(() => {
-    axios.get("http://localhost:3000/employee/show")
-      .then(res => {
-        const empNames = res.data.map(item =>
-          item.name.toLowerCase().trim()
-        );
-        setEmployees(empNames);
-      })
-      .catch(err => console.log(err));
+    fetchEmployees();
   }, []);
 
+  // ✅ ADD EMPLOYEE (store full object)
   const addEmployee = () => {
-    if (employee && !selectedEmployees.includes(employee)) {
+    if (
+      employee &&
+      !selectedEmployees.find((e) => e._id === employee._id)
+    ) {
       setSelectedEmployees([...selectedEmployees, employee]);
       setEmployee("");
     }
   };
 
-  const removeEmployee = (emp) => {
-    setSelectedEmployees(selectedEmployees.filter(e => e !== emp));
+  const removeEmployee = (id) => {
+    setSelectedEmployees(
+      selectedEmployees.filter((e) => e._id !== id)
+    );
   };
 
-  const handleSubmit = (e) => {
+  // ✅ SUBMIT TO BACKEND
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (selectedEmployees.length === 0) {
-      alert("Please select at least 1 employee ❗");
-      return;
+    try {
+      const payload = {
+        title,
+        start,
+        end,
+        employees: selectedEmployees.map((e) => e._id), // ✅ send IDs
+        link: meetingLink,
+      };
+
+      await axios.post(
+        "http://localhost:3000/api/meetings/create",
+        payload,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      // ✅ RESET FORM
+      setTitle("");
+      setStart("");
+      setEnd("");
+      setEmployee("");
+      setSelectedEmployees([]);
+      setMeetingLink("");
+
+      alert("Meeting Created ✅");
+
+    } catch (err) {
+      console.log(err.response?.data || err);
     }
-
-    const newMeeting = {
-      title,
-      start,
-      end,
-      employees: selectedEmployees.map(e => e.toLowerCase().trim()),
-      link: meetingLink,
-    };
-
-    const existingMeetings =
-      JSON.parse(localStorage.getItem("meetings")) || [];
-
-    const updatedMeetings = [...existingMeetings, newMeeting];
-
-    localStorage.setItem("meetings", JSON.stringify(updatedMeetings));
-
-    // reset
-    setTitle("");
-    setStart("");
-    setEnd("");
-    setEmployee("");
-    setSelectedEmployees([]);
-    setMeetingLink("");
-
-    alert("Meeting Created ✅");
   };
 
   return (
@@ -79,9 +93,10 @@ const CreateMeeting = () => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
 
+          {/* Title */}
           <input
             type="text"
-            placeholder="Meeting Title"
+            placeholder="Enter meeting title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className="w-full border rounded-lg px-3 py-2"
@@ -108,14 +123,19 @@ const CreateMeeting = () => {
           <div>
             <div className="flex gap-2">
               <select
-                value={employee}
-                onChange={(e) => setEmployee(e.target.value)}
+                value={employee?._id || ""}
+                onChange={(e) => {
+                  const selected = employees.find(
+                    (emp) => emp._id === e.target.value
+                  );
+                  setEmployee(selected);
+                }}
                 className="w-full border rounded-lg px-3 py-2"
               >
                 <option value="">Choose employee</option>
-                {employees.map((emp, index) => (
-                  <option key={index} value={emp}>
-                    {emp}
+                {employees.map((emp) => (
+                  <option key={emp._id} value={emp._id}>
+                    {emp.name}
                   </option>
                 ))}
               </select>
@@ -130,20 +150,21 @@ const CreateMeeting = () => {
             </div>
 
             <div className="flex flex-wrap gap-2 mt-2">
-              {selectedEmployees.map((emp, i) => (
+              {selectedEmployees.map((emp) => (
                 <span
-                  key={i}
+                  key={emp._id}
                   className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm flex items-center gap-2"
                 >
-                  {emp}
-                  <button type="button" onClick={() => removeEmployee(emp)}>
-                    <CircleX />
+                  {emp.name}
+                  <button onClick={() => removeEmployee(emp._id)}>
+                    <CircleX size={16}/>
                   </button>
                 </span>
               ))}
             </div>
           </div>
 
+          {/* Meeting Link */}
           <input
             type="url"
             placeholder="Meeting link"
