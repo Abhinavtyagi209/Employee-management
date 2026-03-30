@@ -10,7 +10,7 @@ const AssignTask = () => {
     const fetchTasks = async () => {
       try {
         const res = await axios.get(
-          "http://localhost:3000/emp/myTasks",
+          "http://localhost:3000/emp/getTasks",
           { withCredentials: true }
         );
 

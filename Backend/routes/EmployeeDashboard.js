@@ -4,80 +4,19 @@ const User = require("../models/User");
 const Task = require("../models/task");
 const { addTASK , getTask , alltasks } = require("../controller/employee.js");
 const auth = require("../middleware/userid.js");   // middleware that reads JWT
-const Message = require("../models/message"); 
+const Message = require("../models/message");  // ✅ add notification model
 //---------------------------------------
 // ADD TASK (uses logged-in user from token)
 //---------------------------------------
 
-router.post("/addTask", auth, async (req, res) => {
-  try {
-    const { task } = req.body;
-
-    if (!task || !task.title || !task.assignedTo) {
-      return res.status(400).json({
-        error: "task.title and assignedTo required",
-      });
-    }
-
-    // 🔥 FIND USER (ASSIGNED PERSON)
-    const user = await User.findOne({ name: task.assignedTo });
-    console.log("Employee found:", user);
-
-    if (!user) {
-      return res.status(404).json({ error: "Employee not found" });
-    }
-
-    const userID = user._id;
-
-    console.log("UserID:", userID);
-    console.log("Task:", task.title);
-
-    // ✅ ADD TASK
-    const updatedTaskDoc = await Task.findOneAndUpdate(
-      { userID },
-      {
-        $push: {
-          tasks: {
-            title: task.title,
-            priority: task.priority || "Medium",
-            createdAt: new Date(),
-          },
-        },
-      },
-      { upsert: true, new: true }
-    );
-
-    console.log("Updated Task Document:", updatedTaskDoc);
-
-    // 🔥 CREATE NOTIFICATION HERE (THIS WAS MISSING)
-    await Notification.create({
-      title: "New Task Assigned",
-      desc: `${req.user?.name || "Admin"} assigned you a task: ${task.title}`,
-      user: userID,   // 🔥 VERY IMPORTANT (receiver)
-      type: "task",
-    });
-
-    // ✅ RESPONSE
-    res.json({
-      message: "Task added successfully",
-      data: updatedTaskDoc,
-    });
-
-  } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-});
+router.post("/addTask", auth, addTASK); 
 //--------------------------------------------------
 // GET TASKS
 //--------------------------------------------------
-router.get("/getTasks", auth, addTASK);
+router.get("/getTasks", auth, getTask);
 
 
-
+router.get("/alltasks",  alltasks);  
 //--------------------------------------------------
 // TOGGLE TASK
 //--------------------------------------------------
