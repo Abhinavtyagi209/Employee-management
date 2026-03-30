@@ -87,7 +87,7 @@ const CreateMeeting = () => {
       <div className="w-full max-w-4xl bg-white shadow-lg rounded-2xl p-10 border border-gray-200">
 
         <h2 className="flex items-center justify-center gap-2 text-2xl font-semibold text-gray-800 mb-6">
-          <ClipboardClock className="text-indigo-600 w-6 h-6"/>
+          <ClipboardClock className="text-indigo-600 w-6 h-6" />
           Schedule New Meeting
         </h2>
 
@@ -103,7 +103,6 @@ const CreateMeeting = () => {
             required
           />
 
-          {/* Time */}
           <div className="grid grid-cols-2 gap-4">
             <input
               type="time"
@@ -121,7 +120,6 @@ const CreateMeeting = () => {
             />
           </div>
 
-          {/* Employee Select */}
           <div>
             <div className="flex gap-2">
               <select
@@ -151,7 +149,6 @@ const CreateMeeting = () => {
               </button>
             </div>
 
-            {/* Selected Employees */}
             <div className="flex flex-wrap gap-2 mt-2">
               {selectedEmployees.map((emp) => (
                 <span

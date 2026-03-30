@@ -45,7 +45,7 @@ function Sidebar() {
 
       <nav className="mt-4 px-3 space-y-2 text-[15px] font-medium text-gray-800">
 
-        {/* Overview */}
+        {/* Overview */} 
         <Link
           to="/dashboard"
           className="group flex items-center justify-between px-4 py-3 rounded-xl hover:bg-indigo-50 transition"

@@ -18,7 +18,7 @@ const transporter = nodemailer.createTransport({
 });
 
 
-
+``
 
 router.post("/register", async (req, res) => {
   try {

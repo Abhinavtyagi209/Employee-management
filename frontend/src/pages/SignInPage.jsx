@@ -38,6 +38,16 @@ const SignInPage = () => {
         return;
       }
 
+      localStorage.setItem(
+        "loggedInUser",
+        data.user.name.toLowerCase().trim()
+      );
+
+      localStorage.setItem(
+        "role",
+        data.user.role.toLowerCase()
+      );
+
       if (data.user.role === "HR") {
         navigate("/dashboard");
       } else {
@@ -53,22 +63,17 @@ const SignInPage = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
-
         <h2 className="text-3xl font-bold text-center text-gray-900">
           Welcome Back
         </h2>
-        <p className="mt-1 text-sm text-gray-600 text-center">
-          Sign in to your account
-        </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="email"
               placeholder="Email Address"
-              className="w-full border rounded-lg px-10 py-2 focus:ring-2 focus:ring-indigo-500"
+              className="w-full border rounded-lg px-10 py-2"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -78,52 +83,21 @@ const SignInPage = () => {
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="password"
-              placeholder="Password (min 8 chars)"
-              className="w-full border rounded-lg px-10 py-2 focus:ring-2 focus:ring-indigo-500"
+              placeholder="Password"
+              className="w-full border rounded-lg px-10 py-2"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
 
-          <div className="flex items-center justify-between text-sm">
-            <label className="flex items-center gap-2 text-gray-600">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={() => setRememberMe(!rememberMe)}
-              />
-              Remember Me
-            </label>
-
-            {/* ✅ Only navigation */}
-            <Link
-              to="/forgotPassword"
-              className="text-indigo-600 hover:underline"
-            >
-              Forgot Password?
-            </Link>
-          </div>
-
           <button
             type="submit"
             disabled={!isFormValid() || loading}
-            className={`w-full py-2 rounded-lg flex items-center justify-center gap-2 text-white
-              ${isFormValid()
-                ? "bg-indigo-600 hover:bg-indigo-700"
-                : "bg-indigo-300 cursor-not-allowed"}
-            `}
+            className="w-full py-2 rounded-lg bg-indigo-600 text-white"
           >
-            <LogIn className="w-5 h-5" />
             {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
-
-        <p className="mt-6 text-center text-sm text-gray-600">
-          Don’t have an account?{" "}
-          <Link to="/signup" className="text-indigo-600 hover:underline">
-            Sign up
-          </Link>
-        </p>
       </div>
     </div>
   );
