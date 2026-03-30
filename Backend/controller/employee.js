@@ -2,40 +2,101 @@ const express = require("express");
 const router = express.Router();
 const Task = require("../models/task");
 const User = require("../models/User");
- 
+const Notification = require("../models/notifications");  // ✅ add notification model  
 
 const addTASK = async (req, res) => {
- try {
-    const userID = req.userID ;
-    console.log("User ID from request:", userID);   
-    const taskDoc = await Task.findOne({ userID :userID });
-    console.log("Fetched task document:", taskDoc);
+  try {
+    const { task } = req.body;
+
+    if (!task || !task.title || !task.assignedTo) {
+      return res.status(400).json({
+        error: "task.title and assignedTo required",
+      });
+    }
+
+    // 🔥 FIND USER (ASSIGNED PERSON)
+    const user = await User.findOne({ name: task.assignedTo });
+    console.log("Employee found:", user);
+
+    if (!user) {
+      return res.status(404).json({ error: "Employee not found" });
+    }
+
+    const userID = user._id;
+
+    console.log("UserID:", userID);
+    console.log("Task:", task.title);
+    const name = user.name;
+    // ✅ ADD TASK
+    const updatedTaskDoc = await Task.findOneAndUpdate(
+      { userID },
+      {
+        $push: {
+          tasks: {
+            title: task.title,
+            priority: task.priority || "Medium",
+            createdAt: new Date(),
+            assignedTo : name,
+          },
+        },
+      },
+      { upsert: true, new: true }
+    );
+
+    console.log("Task added to DB for userID:", userID);
+    console.log("Updated Task Document:", updatedTaskDoc);
+
+    // 🔥 CREATE NOTIFICATION HERE (THIS WAS MISSING)
+    await Notification.create({
+      title: "New Task Assigned",
+      desc: `${req.user?.name || "Admin"} assigned you a task: ${task.title}`,
+      user: userID,   // 🔥 VERY IMPORTANT (receiver)
+      type: "task",
+   
+    });
+
+    // ✅ RESPONSE
     res.json({
-      tasks: taskDoc?.tasks || []
+      message: "Task added successfully",
+      data: updatedTaskDoc,
     });
 
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+
+    res.status(500).json({
+      error: err.message,
+    });
   }
 }
 
 const getTask = async (req, res) => {
-  try {
-    const { name, index } = req.body;
+ try {
+    console.log("getTask called. User from auth:", req.userID);
+    const  userId = req.userID;
 
-    const user = await User.findOne({ name });
-    const taskDoc = await Task.findOne({ userID: user._id });
+    const taskDoc = await Task.findOne({ userID : userId });
+    console.log("Fetched Task Document:", taskDoc); 
+    if (!taskDoc) {
+      return res.status(404).json({
+        success: false,
+        message: "No tasks found for this user",
+      });
+    }
 
-    taskDoc.tasks[index].completed = !taskDoc.tasks[index].completed;
+    res.status(200).json({
+      success: true,
+      tasks: taskDoc.tasks, 
+    });
 
-    await taskDoc.save();
-
-    res.json(taskDoc);
-
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
-}
+};
+
 
 
 
@@ -47,7 +108,7 @@ const alltasks = async (req,res) =>{
     for(let i=0;i<tasks.length;i++){
       for(let j = 0 ; j<tasks[i].tasks.length ; j++)
       { 
-       const t = {title : tasks[i].tasks[j].title , priority : tasks[i].tasks[j].priority};
+       const t = {title : tasks[i].tasks[j].title , priority : tasks[i].tasks[j].priority , assignedTo : tasks[i].tasks[j].assignedTo};
        alltask.push(t); 
       }}
       console.log(alltask); 
