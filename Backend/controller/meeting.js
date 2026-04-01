@@ -14,7 +14,7 @@ export const CreateMeeting = async (req, res) => {
 
     const meeting = new Meeting({
       title,
-      start,
+      start,  
       end,
       employees,
       link,
@@ -67,30 +67,38 @@ export const GetMeetings = async (req, res) => {
 
     const userId = req.userID;
 
-    // ❌ FIXED HERE
-    console.log("UserID from token:", userId);
-
-    // ❗ Safety check (VERY IMPORTANT)
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized: No user ID" });
     }
 
     const meetings = await Meeting.find({
       $or: [
-        { createdBy: userId },   
-        { employees: userId },   
+        { createdBy: userId },
+        { employees: userId },
       ],
     })
       .populate("employees", "name email")
       .populate("createdBy", "name")
       .sort({ createdAt: -1 });
 
-    console.log("Fetched Meetings:", meetings);
+    // ✅ ADD BOOLEAN HERE
+    const updatedMeetings = meetings.map((meeting) => {
+      const isCreator =
+        meeting.createdBy?._id.toString() === userId;
 
-    res.json(meetings);
+      return {
+        ...meeting._doc,
+        canEdit: isCreator,
+        canDelete: isCreator, // optional
+      };
+    });
+
+    console.log("Final Meetings with permissions:", updatedMeetings);
+
+    res.json(updatedMeetings);
 
   } catch (err) {
-    console.error("ERROR IN GetMeetings:", err); 
+    console.error("ERROR IN GetMeetings:", err);
     res.status(500).json({ error: err.message });
   }
 };

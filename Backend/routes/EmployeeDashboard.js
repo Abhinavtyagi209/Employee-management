@@ -5,6 +5,7 @@ const Task = require("../models/task");
 const { addTASK , getTask , alltasks } = require("../controller/employee.js");
 const auth = require("../middleware/userid.js");   // middleware that reads JWT
 const Message = require("../models/message");  // ✅ add notification model
+const ExcelJS = require("exceljs");
 //---------------------------------------
 // ADD TASK (uses logged-in user from token)
 //---------------------------------------
@@ -24,6 +25,53 @@ router.patch("/toggleTask", auth, getTask);
 
 
 
+router.get("/downloadTasks", auth, async (req, res) => {
+  try {
+    const tasks = await Task.find({ assignedTo: req.userID });
+
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet("Tasks");
+
+    // Columns
+    worksheet.columns = [
+      { header: "Title", key: "title", width: 25 },
+      { header: "Priority", key: "priority", width: 15 },
+      { header: "Status", key: "status", width: 15 },
+      { header: "Due Date", key: "dueDate", width: 20 },
+    ];
+
+    // Rows
+    tasks.forEach(task => {
+      worksheet.addRow({
+        title: task.title,
+        priority: task.priority,
+        status: task.status,
+        dueDate: task.dueDate
+          ? new Date(task.dueDate).toLocaleDateString()
+          : "N/A"
+      });
+    });
+
+    // Response headers
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+    res.setHeader(
+      "Content-Disposition",
+      "attachment; filename=tasks.xlsx"
+    );
+
+    await workbook.xlsx.write(res);
+    res.end();
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error generating Excel" });
+  }
+});
+
+
 
 // employee information 
 router.get("/me", auth, async (req, res) => {
@@ -35,7 +83,6 @@ router.get("/me", auth, async (req, res) => {
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
-
     res.json(user);
   } catch (err) {
     console.error(err);
