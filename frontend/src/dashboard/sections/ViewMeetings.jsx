@@ -8,91 +8,92 @@ const ViewMeetings = () => {
   const [editData, setEditData] = useState({});
   const [employeesList, setEmployeesList] = useState([]);
 
+  // ✅ FETCH MEETINGS
   useEffect(() => {
-    const currentUser = localStorage.getItem("loggedInUser");
-    const role = localStorage.getItem("role");
+    const fetchMeetings = async () => {
+      try {
+        const res = await axios.get(
+          "http://localhost:3000/api/meetings/all",
+          { withCredentials: true }
+        );
 
-    const storedMeetings = JSON.parse(localStorage.getItem("meetings")) || [];
+        // ✅ CLEAN DATA
+        const cleaned = res.data.map((meeting) => ({
+          ...meeting,
+          employees: (meeting.employees || []).map((emp) =>
+            typeof emp === "string" ? emp : emp?.name || ""
+          ),
+        }));
 
-    if (role === "hr") {
-      setMeetings(storedMeetings);
-    } else {
-      const filteredMeetings = storedMeetings.filter((meeting) =>
-        meeting.employees?.some(
-          (emp) => emp.toLowerCase() === currentUser?.toLowerCase()
-        )
-      );
+        setMeetings(cleaned);
+      } catch (err) {
+        console.log("Error fetching meetings:", err);
+      }
+    };
 
-      setMeetings(filteredMeetings);
-    }
+    fetchMeetings();
   }, []);
 
-  const handleDelete = (index) => {
-    const currentUser = localStorage.getItem("loggedInUser");
-    const role = localStorage.getItem("role");
-
-    const allMeetings =
-      JSON.parse(localStorage.getItem("meetings")) || [];
-
-    let updatedAllMeetings;
-
-    if (role === "hr") {
-      updatedAllMeetings = allMeetings.filter((_, i) => i !== index);
-    } else {
-      // ❗ Employee → match meeting uniquely
-      const meetingToDelete = meetings[index];
-
-      updatedAllMeetings = allMeetings.filter(
-        (m) =>
-          !(
-            m.title === meetingToDelete.title &&
-            m.start === meetingToDelete.start &&
-            m.end === meetingToDelete.end
-          )
+  // ✅ DELETE
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(
+        `http://localhost:3000/api/meetings/delete/${id}`,
+        { withCredentials: true }
       );
+
+      setMeetings((prev) => prev.filter((m) => m._id !== id));
+    } catch (err) {
+      console.log("Delete error:", err);
     }
-
-    // Update localStorage
-    localStorage.setItem("meetings", JSON.stringify(updatedAllMeetings));
-
-    // Update UI
-    setMeetings((prev) => prev.filter((_, i) => i !== index));
   };
 
+  // ✅ EDIT
   const handleEdit = async (index) => {
     setEditIndex(index);
-    setEditData({ ...meetings[index] });
+
+    const meeting = meetings[index];
+
+    setEditData({
+      ...meeting,
+      employees: (meeting.employees || []).map((emp) =>
+        typeof emp === "string" ? emp : emp?.name || ""
+      ),
+    });
 
     try {
-      const res = await axios.get("http://localhost:3000/employee/show");
+      const res = await axios.get(
+        "http://localhost:3000/employee/show",
+        { withCredentials: true }
+      );
+
       const empNames = res.data.map((item) => item.name.toLowerCase());
       setEmployeesList(empNames);
     } catch (err) {
-      console.log(err);
+      console.log("Employee fetch error:", err);
     }
   };
 
-  const handleSave = () => {
-    const updated = [...meetings];
-    updated[editIndex] = editData;
-    setMeetings(updated);
+  // ✅ SAVE
+  const handleSave = async () => {
+    try {
+      await axios.put(
+        `http://localhost:3000/api/meetings/update/${editData._id}`,
+        editData,
+        { withCredentials: true }
+      );
 
-    // ❗ Update full storage
-    const allMeetings =
-      JSON.parse(localStorage.getItem("meetings")) || [];
+      const updated = [...meetings];
+      updated[editIndex] = editData;
 
-    const updatedAll = allMeetings.map((m) =>
-      m.title === meetings[editIndex].title &&
-        m.start === meetings[editIndex].start
-        ? editData
-        : m
-    );
-
-    localStorage.setItem("meetings", JSON.stringify(updatedAll));
-
-    setEditIndex(null);
+      setMeetings(updated);
+      setEditIndex(null);
+    } catch (err) {
+      console.log("Update error:", err);
+    }
   };
 
+  // ✅ TOGGLE EMPLOYEE
   const toggleEmployee = (emp) => {
     let updatedEmployees = [...(editData.employees || [])];
 
@@ -118,7 +119,7 @@ const ViewMeetings = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {meetings.map((meeting, index) => (
             <div
-              key={index}
+              key={meeting._id}
               className="bg-white rounded-2xl p-7 shadow-md hover:shadow-xl transition relative"
             >
               {editIndex === index ? (
@@ -156,10 +157,11 @@ const ViewMeetings = () => {
                       <button
                         key={i}
                         onClick={() => toggleEmployee(emp)}
-                        className={`px-3 py-1 rounded-full text-sm ${editData.employees?.includes(emp)
-                          ? "bg-indigo-600 text-white"
-                          : "bg-gray-200"
-                          }`}
+                        className={`px-3 py-1 rounded-full text-sm ${
+                          editData.employees?.includes(emp)
+                            ? "bg-indigo-600 text-white"
+                            : "bg-gray-200"
+                        }`}
                       >
                         {emp}
                       </button>
@@ -204,7 +206,7 @@ const ViewMeetings = () => {
                     Employees:
                     <span className="font-medium text-gray-700">
                       {" "}
-                      {meeting.employees?.join(", ") || "No employees"}
+                      {(meeting.employees || []).join(", ") || "No employees"}
                     </span>
                   </p>
 
@@ -223,21 +225,24 @@ const ViewMeetings = () => {
                     </a>
                   )}
 
-                  <div className="flex gap-3 mt-4">
-                    <button
-                      onClick={() => handleEdit(index)}
-                      className="bg-indigo-600 text-white px-4 py-1 rounded"
-                    >
-                      Edit
-                    </button>
+                  {/* ✅ ONLY SHOW IF USER IS CREATOR */}
+                  {meeting.canEdit && (
+                    <div className="flex gap-3 mt-4">
+                      <button
+                        onClick={() => handleEdit(index)}
+                        className="bg-indigo-600 text-white px-4 py-1 rounded"
+                      >
+                        Edit
+                      </button>
 
-                    <button
-                      onClick={() => handleDelete(index)}
-                      className="bg-red-500 text-white px-4 py-1 rounded"
-                    >
-                      Delete
-                    </button>
-                  </div>
+                      <button
+                        onClick={() => handleDelete(meeting._id)}
+                        className="bg-red-500 text-white px-4 py-1 rounded"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  )}
                 </>
               )}
             </div>

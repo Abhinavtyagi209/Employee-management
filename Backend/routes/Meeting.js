@@ -11,7 +11,7 @@ router.post("/create", auth ,CreateMeeting);
 router.get("/all", auth ,  GetMeetings);
 
 // DELETE
-router.delete("/:id", auth , async (req, res) => {
+router.delete("/delete/:id", auth , async (req, res) => {
   try {
     if(req.userID !== (await Meeting.findById(req.params.id)).createdBy.toString()){
       return res.status(403).json({ error: "Forbidden: Not the creator" });
@@ -24,7 +24,7 @@ router.delete("/:id", auth , async (req, res) => {
 });
 
 // UPDATE
-router.put("/:id", auth , async (req, res) => {
+router.put("/update/:id", auth , async (req, res) => {
   try {
      if(req.userID !== (await Meeting.findById(req.params.id)).createdBy.toString()){
       return res.status(403).json({ error: "Forbidden: Not the creator" });
