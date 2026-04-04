@@ -33,6 +33,9 @@ import CreateMeeting from "../dashboard/sections/CreateMeeting";
 import ViewMeetings from "../dashboard/sections/ViewMeetings";
 import ForgotPassword from "../pages/ForgetPassword";
 import HRProfile from "../dashboard/sections/HRProfile";
+import EmpSettings from "../dashboard/employeeDashboard/sections/EmpSettings";
+import Feedback from "../dashboard/employeeDashboard/sections/Feedback";
+import FeedbackList from "../dashboard/sections/FeedbackList";
 
 
 
@@ -129,6 +132,10 @@ const route = createBrowserRouter([
                 element: <Settings />
             },
             {
+                path: 'feedback',
+                element: <FeedbackList />
+            },
+            {
                 path: 'add',
                 element: <AddEmployee />
             },
@@ -198,7 +205,11 @@ const route = createBrowserRouter([
             },
             {
                 path: "Settings",
-                element: <Settings />
+                element: <EmpSettings />
+            },
+            {
+                path: "feedback",
+                element: <Feedback/>
             }
         ]
     }

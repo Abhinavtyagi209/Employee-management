@@ -147,6 +147,18 @@ function EmployeeSidebar() {
           <ChevronRight size={18} className="text-gray-500 group-hover:text-indigo-600" />
         </Link>
 
+        {/* feedback */}
+        <Link
+          to="/employee/dashboard/feedback"
+          className="group flex items-center justify-between px-4 py-3 rounded-xl hover:bg-indigo-50 transition"
+        >
+          <div className="flex items-center gap-3">
+            <MessageSquare size={20} />
+            Feedback
+          </div>
+          <ChevronRight size={18} className="text-gray-500 group-hover:text-indigo-600" />
+        </Link>
+
       </nav>
     </aside>
   );
