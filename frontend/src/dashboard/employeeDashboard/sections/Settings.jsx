@@ -1,122 +1,105 @@
-import React, { useState } from "react";
-import {
-  Bell,
-  Lock,
-  User,
-  Palette,
-} from "lucide-react";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 
 const Settings = () => {
-  const [notifications, setNotifications] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
+  const [form, setForm] = useState({});
+
+  // 🔹 Fetch user (cookie based)
+  const fetchUser = async () => {
+    try {
+      const res = await axios.get(
+        "http://localhost:3000/api/settings",
+        { withCredentials: true } // 🍪 IMPORTANT
+      );
+
+      setForm(res.data.data);
+
+    } catch (err) {
+      console.error(err);
+      alert("Not logged in");
+    }
+  };
+
+  useEffect(() => {
+    fetchUser();
+  }, []);
+
+  // 🔹 Handle change
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  // 🔹 Save
+  const handleSave = async (e) => {
+    e.preventDefault();
+
+    try {
+      const res = await axios.put(
+        "http://localhost:3000/api/settings",
+        form,
+        { withCredentials: true } // 🍪 IMPORTANT
+      );
+
+      alert("✅ Updated successfully");
+
+    } catch (err) {
+      console.error(err);
+      alert("❌ Update failed");
+    }
+  };
 
   return (
-    <section className="space-y-8 animate-fadeIn">
+    <div className="p-6 bg-white rounded shadow max-w-xl mx-auto">
+      <h2 className="text-2xl font-bold mb-4">Settings</h2>
 
-      {/* Page Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">
-          Settings
-        </h1>
-        <p className="text-gray-500 mt-1">
-          Manage your account preferences
-        </p>
-      </div>
+      <form onSubmit={handleSave}>
 
-      {/* Profile Settings */}
-      <div className="bg-white border rounded-2xl p-6 hover:shadow-lg transition">
-        <div className="flex items-center gap-3 mb-4">
-          <User className="text-indigo-600" />
-          <h2 className="text-lg font-semibold">
-            Profile Settings
-          </h2>
-        </div>
+        <input
+          name="name"
+          value={form.name || ""}
+          onChange={handleChange}
+          placeholder="Full Name"
+          className="border p-2 w-full mb-3"
+        />
 
-        <p className="text-sm text-gray-500 mb-4">
-          Update your personal information
-        </p>
+        <input
+          name="email"
+          value={form.email || ""}
+          onChange={handleChange}
+          placeholder="Email"
+          className="border p-2 w-full mb-3"
+        />
 
-        <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
-          Edit Profile
-        </button>
-      </div>
+        <input
+          name="phone"
+          value={form.phone || ""}
+          onChange={handleChange}
+          placeholder="Phone"
+          className="border p-2 w-full mb-3"
+        />
 
-      {/* Notification Settings */}
-      <div className="bg-white border rounded-2xl p-6 hover:shadow-lg transition">
-        <div className="flex items-center gap-3 mb-4">
-          <Bell className="text-green-600" />
-          <h2 className="text-lg font-semibold">
-            Notifications
-          </h2>
-        </div>
+        <input
+          name="location"
+          value={form.location || ""}
+          onChange={handleChange}
+          placeholder="Location"
+          className="border p-2 w-full mb-3"
+        />
 
-        <div className="flex items-center justify-between">
-          <span className="text-gray-700">
-            Email & in-app notifications
-          </span>
-
-          <button
-            onClick={() => setNotifications(!notifications)}
-            className={`w-12 h-6 flex items-center rounded-full p-1 transition
-              ${notifications ? "bg-green-500" : "bg-gray-300"}`}
-          >
-            <span
-              className={`bg-white w-4 h-4 rounded-full transition-transform
-                ${notifications ? "translate-x-6" : ""}`}
-            />
-          </button>
-        </div>
-      </div>
-
-      {/* Security */}
-      <div className="bg-white border rounded-2xl p-6 hover:shadow-lg transition">
-        <div className="flex items-center gap-3 mb-4">
-          <Lock className="text-rose-600" />
-          <h2 className="text-lg font-semibold">
-            Security
-          </h2>
-        </div>
-
-        <button className="text-indigo-600 font-medium hover:underline">
-          Change Password
-        </button>
-      </div>
-
-      {/* Preferences */}
-      <div className="bg-white border rounded-2xl p-6 hover:shadow-lg transition">
-        <div className="flex items-center gap-3 mb-4">
-          <Palette className="text-purple-600" />
-          <h2 className="text-lg font-semibold">
-            Preferences
-          </h2>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <span className="text-gray-700">
-            Dark Mode
-          </span>
-
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className={`w-12 h-6 flex items-center rounded-full p-1 transition
-              ${darkMode ? "bg-indigo-600" : "bg-gray-300"}`}
-          >
-            <span
-              className={`bg-white w-4 h-4 rounded-full transition-transform
-                ${darkMode ? "translate-x-6" : ""}`}
-            />
-          </button>
-        </div>
-      </div>
-
-      {/* Save Button */}
-      <div className="flex justify-end">
-        <button className="px-6 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition">
+        <button
+          type="submit"
+          className="bg-indigo-600 text-white px-6 py-2 rounded"
+        >
           Save Changes
         </button>
-      </div>
 
-    </section>
+      </form>
+    </div>
   );
 };
 

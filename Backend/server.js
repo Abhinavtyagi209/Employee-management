@@ -11,7 +11,7 @@ import dashboard from "./routes/Dashboard.js";
 import emp from "./routes/EmployeeDashboard.js";
 import meetingRoutes from "./routes/Meeting.js";
 import notifications from "./routes/notifications.js"; 
-
+import settingsRoutes from "./routes/Setting.js";
 
 
 dotenv.config();
@@ -29,6 +29,7 @@ app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 
 app.use(express.json());
 
+app.use("/api1", settingsRoutes);
 app.use("/user", UserRouter);
 app.use("/employee", employee);
 app.use("/dashboard", dashboard);

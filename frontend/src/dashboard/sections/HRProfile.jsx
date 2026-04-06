@@ -1,482 +1,204 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Mail, Phone, MapPin, Briefcase, Calendar, Pencil, Lock,
   GraduationCap, Building2, Clock, Landmark, CreditCard,
-  Hash, User, IdCard, Users, ClipboardList, DollarSign, ShieldCheck
+  Hash, User, IdCard
 } from "lucide-react";
+import axios from "axios";
 
 const Profile = () => {
-  const [isPasswordOpen, setIsPasswordOpen] = useState(false);
+
   const [isEditing, setIsEditing] = useState(false);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const [profilePic, setProfilePic] = useState(null);
-  const [profilePicFile, setProfilePicFile] = useState(null);
-
-    const [passwordData, setPasswordData] = useState({
-      oldPassword: "",
-      newPassword: ""
-    });
-
-  const [user, setUser] = useState({
-    name: "Anjali Verma",
-    email: "hr@company.com",
-    phone: "9876543210",
-    location: "Delhi",
-
-    company: "Tech Pvt Ltd",
-    role: "HR Manager",
-    department: "Human Resources",
-    joiningDate: "2021-05-10",
-
-    totalEmployees: "120",
-    activeJobs: "8",
-    interviewsScheduled: "15",
-
-    payrollCycle: "Monthly",
-    salaryProcessed: "₹25L",
-
-    complianceStatus: "Completed",
-    documentsVerified: "Yes"
+  const [formData, setFormData] = useState({
+    name: "", email: "", phone: "", location: "",
+    employeeID: "", department: "", joiningDate: "",
+    course: "", college: "", passingYear: "",
+    company: "", roleExp: "", experienceYears: "",
+    bankName: "", accountNumber: "", ifsc: "", accountHolder: "",
+    aadhar: "", pan: ""
   });
 
-  const [formData, setFormData] = useState(user);
+  // ✅ FETCH USER
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await axios.get("http://localhost:3000/emp/me", {
+          withCredentials: true
+        });
 
+        const data = res.data.user || res.data;
+
+        setUser(data);
+
+        // ✅ IMPORTANT: fill ALL fields
+        setFormData({
+          name: data?.name || "",
+          email: data?.email || "",
+          phone: data?.phone || "",
+          location: data?.location || "",
+          employeeID: data?.employeeID || "",
+          department: data?.department || "",
+          joiningDate: data?.joiningDate || "",
+          course: data?.course || "",
+          college: data?.college || "",
+          passingYear: data?.passingYear || "",
+          company: data?.company || "",
+          roleExp: data?.roleExp || "",
+          experienceYears: data?.experienceYears || "",
+          bankName: data?.bankName || "",
+          accountNumber: data?.accountNumber || "",
+          ifsc: data?.ifsc || "",
+          accountHolder: data?.accountHolder || "",
+          aadhar: data?.aadhar || "",
+          pan: data?.pan || ""
+        });
+
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  // ✅ INPUT CHANGE
   const handleChange = (e) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    setFormData(prev => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }));
   };
 
-  const handleSave = () => {
-    setUser(formData);
-    setIsEditing(false);
+  // ✅ SAVE PROFILE
+  const handleSave = async () => {
+    try {
+      const res = await axios.patch(
+        "http://localhost:3000/emp/updateProfile",
+        formData,
+        { withCredentials: true }
+      );
+
+      // ✅ IMPORTANT FIX: use backend response
+      const updatedUser = res.data.user;
+
+      setUser(updatedUser);
+      setFormData(updatedUser);
+
+      setIsEditing(false);
+
+    } catch (err) {
+      console.error("Save Error:", err);
+    }
   };
 
-  const handleResetPassword = () => {
-    if (!passwordData.oldPassword) {
-      alert("Enter old password");
-      return;
-    }
-
-    if (passwordData.newPassword.length < 6) {
-      alert("Password must be at least 6 characters");
-      return;
-    }
-
-    if (passwordData.newPassword !== passwordData.confirmPassword) {
-      alert("Passwords do not match");
-      return;
-    }
-
-    console.log("Password Reset:", passwordData);
-
-    // reset fields
-    setPasswordData({
-      oldPassword: "",
-      newPassword: "",
-      confirmPassword: ""
-    });
-
-    setIsPasswordOpen(false);
-  };
+  if (loading) return <p>Loading...</p>;
+  if (!user) return <p>User not found</p>;
 
   return (
     <div className="space-y-8">
 
-      {/* Header */}
-      <div className="bg-linear-to-br from-indigo-50 to-slate-300 p-6 rounded-2xl shadow-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+      {/* HEADER */}
+      <div className="bg-gray-100 p-6 rounded-xl flex justify-between">
+        <h1 className="text-xl font-bold">{user.name}</h1>
 
-        <div className="flex items-center gap-5">
+        <button onClick={() => setIsEditing(!isEditing)}>
+          {isEditing ? "Close" : "Edit"}
+        </button>
+      </div>
 
-          {/* Avatar + Upload */}
-          <div
-            className="relative flex flex-col items-center cursor-pointer"
-            onClick={() => document.getElementById("profile-upload").click()}
-          >
-            <div className="w-20 h-20 rounded-full bg-indigo-600 flex items-center justify-center text-2xl font-bold text-white overflow-hidden">
-              {profilePic ? (
-                <img src={profilePic} className="w-full h-full object-cover rounded-full" />
-              ) : user.profilePic ? (
-                <img src={user.profilePic} className="w-full h-full object-cover rounded-full" />
-              ) : (
-                user.name.slice(0, 2).toUpperCase()
-              )}
-            </div>
+      {/* EDIT FORM */}
+      {isEditing && (
+        <div className="bg-white p-4 rounded shadow space-y-4">
 
-            <span className="text-xs text-indigo-500 mt-2 hover:text-indigo-700">
-              Update Photo
-            </span>
+          <input name="name" value={formData.name} onChange={handleChange} placeholder="Name" />
+          <input name="email" value={formData.email} onChange={handleChange} placeholder="Email" />
+          <input name="phone" value={formData.phone} onChange={handleChange} placeholder="Phone" />
+          <input name="location" value={formData.location} onChange={handleChange} placeholder="Location" />
 
-            <input
-              id="profile-upload"
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files[0];
-                if (file) {
-                  setProfilePic(URL.createObjectURL(file));
-                  setProfilePicFile(file);
-                }
-              }}
-              className="hidden"
-            />
-          </div>
+          <input name="employeeID" value={formData.employeeID} onChange={handleChange} placeholder="Employee ID" />
+          <input name="department" value={formData.department} onChange={handleChange} placeholder="Department" />
+          <input name="joiningDate" value={formData.joiningDate} onChange={handleChange} placeholder="Joining Date" />
 
-          {/* Name + Role */}
-          <div>
-            <h1 className="text-2xl font-bold">{user.name}</h1>
-            <p className="text-sm text-gray-600">{user.role || "Employee"}</p>
-          </div>
-        </div>
+          <input name="course" value={formData.course} onChange={handleChange} placeholder="Course" />
+          <input name="college" value={formData.college} onChange={handleChange} placeholder="College" />
+          <input name="passingYear" value={formData.passingYear} onChange={handleChange} placeholder="Passing Year" />
 
-        {/* Buttons */}
-        <div className="flex gap-3">
-          <button
-            onClick={() => setIsEditing(!isEditing)}
-            className="px-4 py-2 border rounded-xl text-indigo-600 flex items-center gap-2"
-          >
-            <Pencil size={16} />
-            {isEditing ? "Close" : "Edit"}
-          </button>
+          <input name="company" value={formData.company} onChange={handleChange} placeholder="Company" />
+          <input name="roleExp" value={formData.roleExp} onChange={handleChange} placeholder="Role" />
+          <input name="experienceYears" value={formData.experienceYears} onChange={handleChange} placeholder="Experience" />
 
-          <button
-            onClick={() => setIsPasswordOpen(!isPasswordOpen)}
-            className="px-4 py-2 border rounded-xl text-red-600 flex items-center gap-2"
-          >
-            <Lock size={16} />
-            Reset Password
+          <input name="bankName" value={formData.bankName} onChange={handleChange} placeholder="Bank Name" />
+          <input name="accountNumber" value={formData.accountNumber} onChange={handleChange} placeholder="Account Number" />
+          <input name="ifsc" value={formData.ifsc} onChange={handleChange} placeholder="IFSC" />
+          <input name="accountHolder" value={formData.accountHolder} onChange={handleChange} placeholder="Account Holder" />
+
+          <input name="aadhar" value={formData.aadhar} onChange={handleChange} placeholder="Aadhar" />
+          <input name="pan" value={formData.pan} onChange={handleChange} placeholder="PAN" />
+
+          <button onClick={handleSave} className="bg-blue-500 text-white px-4 py-2">
+            Save
           </button>
         </div>
-      </div>
+      )}
 
-      {/* Edit Form */}
-      <div
-        className={`overflow-hidden transition-all duration-500 ease-in-out ${isEditing
-            ? "max-h-500 opacity-100 translate-y-0"
-            : "max-h-0 opacity-0 -translate-y-4"
-          }`}
-      >
-        <div className="bg-white p-6 rounded-2xl shadow-sm space-y-6">
+      {/* ✅ DISPLAY SEPARATELY (FIXED) */}
 
-          <h2 className="text-xl font-bold text-gray-900">
-            Edit Your Profile
-          </h2>
+      <div className="grid grid-cols-2 gap-6">
 
-          {/* HR Information */}
-          <div>
-            <h3 className="text-md font-semibold text-indigo-600 mb-3">
-              HR Information
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="Email"
-                className="border rounded-lg px-3 py-2"
-              />
-              <input
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="Phone"
-                className="border rounded-lg px-3 py-2"
-              />
-              <input
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                placeholder="Location"
-                className="border rounded-lg px-3 py-2"
-              />
-            </div>
-          </div>
-
-          {/* Company Details */}
-          <div>
-            <h3 className="text-md font-semibold text-indigo-600 mb-3">
-              Company Details
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input
-                name="company"
-                value={formData.company}
-                onChange={handleChange}
-                placeholder="Company"
-                className="border rounded-lg px-3 py-2"
-              />
-              <input
-                name="role"
-                value={formData.role}
-                onChange={handleChange}
-                placeholder="Role"
-                className="border rounded-lg px-3 py-2"
-              />
-              <input
-                name="joiningDate"
-                value={formData.joiningDate}
-                onChange={handleChange}
-                placeholder="Joining Date"
-                className="border rounded-lg px-3 py-2"
-              />
-            </div>
-          </div>
-
-          {/* Employee Management */}
-          <div>
-            <h3 className="text-md font-semibold text-indigo-600 mb-3">
-              Employee Management
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input
-                name="totalEmployees"
-                value={formData.totalEmployees}
-                onChange={handleChange}
-                placeholder="Total Employees"
-                className="border rounded-lg px-3 py-2"
-              />
-              <input
-                name="activeJobs"
-                value={formData.activeJobs}
-                onChange={handleChange}
-                placeholder="Active Jobs"
-                className="border rounded-lg px-3 py-2"
-              />
-              <input
-                name="interviewsScheduled"
-                value={formData.interviewsScheduled}
-                onChange={handleChange}
-                placeholder="Interviews Scheduled"
-                className="border rounded-lg px-3 py-2"
-              />
-            </div>
-          </div>
-
-          {/* Payroll */}
-          <div>
-            <h3 className="text-md font-semibold text-indigo-600 mb-3">
-              Payroll
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input
-                name="payrollCycle"
-                value={formData.payrollCycle}
-                onChange={handleChange}
-                placeholder="Payroll Cycle"
-                className="border rounded-lg px-3 py-2"
-              />
-              <input
-                name="salaryProcessed"
-                value={formData.salaryProcessed}
-                onChange={handleChange}
-                placeholder="Salary Processed"
-                className="border rounded-lg px-3 py-2"
-              />
-            </div>
-          </div>
-
-          {/* Compliance */}
-          <div>
-            <h3 className="text-md font-semibold text-indigo-600 mb-3">
-              Compliance
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input
-                name="complianceStatus"
-                value={formData.complianceStatus}
-                onChange={handleChange}
-                placeholder="Status"
-                className="border rounded-lg px-3 py-2"
-              />
-              <input
-                name="documentsVerified"
-                value={formData.documentsVerified}
-                onChange={handleChange}
-                placeholder="Documents Verified"
-                className="border rounded-lg px-3 py-2"
-              />
-            </div>
-          </div>
-
-          {/* Documents */}
-          <div>
-            <h3 className="text-md font-semibold text-indigo-600 mb-3">
-              Documents
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input
-                name="aadhar"
-                value={formData.aadhar || ""}
-                onChange={handleChange}
-                placeholder="Aadhar Number"
-                className="border rounded-lg px-3 py-2"
-              />
-              <input
-                name="pan"
-                value={formData.pan || ""}
-                onChange={handleChange}
-                placeholder="PAN Number"
-                className="border rounded-lg px-3 py-2"
-              />
-            </div>
-          </div>
-
-          {/* Buttons */}
-          <div className="flex gap-3 pt-2">
-            <button
-              onClick={handleSave}
-              className="px-5 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700"
-            >
-              Save Changes
-            </button>
-            <button
-              onClick={() => setIsEditing(false)}
-              className="px-5 py-2 border rounded-xl"
-            >
-              Cancel
-            </button>
-          </div>
-
+        {/* PERSONAL */}
+        <div className="bg-white p-4 rounded shadow">
+          <h2 className="font-bold">Personal</h2>
+          <p>Email: {user.email}</p>
+          <p>Phone: {user.phone}</p>
+          <p>Location: {user.location}</p>
         </div>
-      </div>
 
-      {/* Reset Password Dropdown */}
-      <div className={`overflow-hidden transition-all duration-500 ease-in-out ${isPasswordOpen ? "max-h-75 opacity-100 translate-y-0" : "max-h-0 opacity-0 -translate-y-4"}`}>
-
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 mt-4">
-
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Reset Password</h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-            <input
-              type="password"
-              placeholder="Old Password"
-              value={passwordData.oldPassword}
-              onChange={(e) => setPasswordData({ ...passwordData, oldPassword: e.target.value })}
-              className="input border border-gray-400 rounded-lg px-2 py-2"
-            />
-
-            <input
-              type="password"
-              placeholder="New Password"
-              value={passwordData.newPassword}
-              onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-              className="input border border-gray-400 rounded-lg px-2 py-2"
-            />
-
-          </div>
-
-          <div className="flex gap-3 pt-4">
-            <button
-              className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
-            >
-              Reset Password
-            </button>
-
-            <button
-              onClick={() => setIsPasswordOpen(false)}
-              className="px-4 py-2 border rounded-lg hover:bg-gray-100"
-            >
-              Cancel
-            </button>
-          </div>
-
+        {/* WORK */}
+        <div className="bg-white p-4 rounded shadow">
+          <h2 className="font-bold">Work</h2>
+          <p>ID: {user.employeeID}</p>
+          <p>Dept: {user.department}</p>
+          <p>Joining: {user.joiningDate}</p>
         </div>
-      </div>
 
-      {/* Info Sections */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* EDUCATION */}
+        <div className="bg-white p-4 rounded shadow">
+          <h2 className="font-bold">Education</h2>
+          <p>Course: {user.course}</p>
+          <p>College: {user.college}</p>
+          <p>Year: {user.passingYear}</p>
+        </div>
 
-        {/* Card Wrapper Style */}
-        {[
-          {
-            title: "HR Information",
-            items: [
-              { icon: Mail, label: "Email", value: user.email },
-              { icon: Phone, label: "Phone", value: user.phone },
-              { icon: MapPin, label: "Location", value: user.location }
-            ]
-          },
-          {
-            title: "Company Details",
-            items: [
-              { icon: Building2, label: "Company", value: user.company },
-              { icon: Briefcase, label: "Role", value: user.role },
-              { icon: Calendar, label: "Joining", value: user.joiningDate }
-            ]
-          },
-          {
-            title: "Employee Management",
-            items: [
-              { icon: Users, label: "Total Employees", value: user.totalEmployees },
-              { icon: ClipboardList, label: "Active Jobs", value: user.activeJobs },
-              { icon: Calendar, label: "Interviews", value: user.interviewsScheduled }
-            ]
-          },
-          {
-            title: "Payroll",
-            items: [
-              { icon: DollarSign, label: "Payroll Cycle", value: user.payrollCycle },
-              { icon: DollarSign, label: "Salary Processed", value: user.salaryProcessed }
-            ]
-          },
-          {
-            title: "Compliance",
-            items: [
-              { icon: ShieldCheck, label: "Status", value: user.complianceStatus },
-              { icon: IdCard, label: "Documents Verified", value: user.documentsVerified }
-            ]
-          },
-          {
-            title: "Documents",
-            items: [
-              { icon: IdCard, label: "Aadhar Number", value: user.aadhar },
-              { icon: IdCard, label: "PAN Number", value: user.pan }
-            ]
-          }
-        ].map((section, idx) => (
-          <div
-            key={idx}
-            className="group bg-white p-6 rounded-2xl shadow-sm border border-gray-100 
-            transition-all duration-300 hover:-translate-y-1 hover:shadow-xl relative overflow-hidden"
-          >
-            {/* Top Gradient Line */}
-            <div className="absolute top-0 left-0 w-full h-1 "></div>
+        {/* EXPERIENCE */}
+        <div className="bg-white p-4 rounded shadow">
+          <h2 className="font-bold">Experience</h2>
+          <p>Company: {user.company}</p>
+          <p>Role: {user.roleExp}</p>
+          <p>Years: {user.experienceYears}</p>
+        </div>
 
-            {/* Title */}
-            <h2 className="text-lg font-bold text-gray-900 mb-5">
-              {section.title}
-            </h2>
+        {/* BANK */}
+        <div className="bg-white p-4 rounded shadow">
+          <h2 className="font-bold">Bank</h2>
+          <p>Bank: {user.bankName}</p>
+          <p>Account: {user.accountNumber}</p>
+          <p>IFSC: {user.ifsc}</p>
+        </div>
 
-            {/* Items */}
-            <ul className="space-y-4 text-sm">
-              {section.items.map((item, i) => {
-                const Icon = item.icon;
-                return (
-                  <li
-                    key={i}
-                    className="flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-3 text-gray-600">
-
-                      {/* Icon Circle */}
-                      <div className="p-2 rounded-lg bg-indigo-50 group-hover:bg-indigo-100 transition">
-                        <Icon size={16} className="text-indigo-600" />
-                      </div>
-
-                      {item.label}
-                    </div>
-
-                    <span className="font-medium text-gray-900">
-                      {item.value || "-"}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+        {/* DOCUMENTS */}
+        <div className="bg-white p-4 rounded shadow">
+          <h2 className="font-bold">Documents</h2>
+          <p>Aadhar: {user.aadhar}</p>
+          <p>PAN: {user.pan}</p>
+        </div>
 
       </div>
+
     </div>
   );
 };
