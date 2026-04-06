@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LogIn, Mail, Lock } from "lucide-react";
+import { LogIn, Mail, Lock, EyeOff, Eye } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 const SignInPage = () => {
@@ -7,6 +7,7 @@ const SignInPage = () => {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
 
@@ -80,14 +81,30 @@ const SignInPage = () => {
           </div>
 
           <div className="relative">
+            {/* Lock Icon */}
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+
+            {/* Input */}
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder="Password"
-              className="w-full border rounded-lg px-10 py-2"
+              className="w-full border rounded-lg px-10 pr-10 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
+
+            {/* Eye Icon */}
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-indigo-600 transition"
+            >
+              {showPassword ? (
+                <EyeOff className="w-5 h-5" />
+              ) : (
+                <Eye className="w-5 h-5" />
+              )}
+            </button>
           </div>
 
           <div className="flex items-center justify-between text-sm">
