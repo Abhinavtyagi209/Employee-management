@@ -40,7 +40,7 @@ const EmployeeOverview = () => {
 
   return (
     <section className="bg-gradient-to-br from-slate-50 to-gray-100 rounded-xl shadow-lg p-8">
-      
+
       {/* Header */}
       <div className="mb-10">
         <h1 className="text-4xl font-extrabold text-gray-900 tracking-tight">
@@ -95,7 +95,7 @@ const EmployeeOverview = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
         {/* Performance Metrics */}
-        <div className="bg-white rounded-2xl border p-6 shadow-md">
+        <div className="bg-white rounded-2xl border-none p-6 shadow-md transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
           <h2 className="text-lg font-semibold mb-6">Performance Metrics</h2>
 
           <div className="space-y-6">
@@ -130,7 +130,7 @@ const EmployeeOverview = () => {
         </div>
 
         {/* Attendance */}
-        <div className="bg-white rounded-2xl border p-6 shadow-md">
+        <div className="bg-white rounded-2xl border-none p-6 shadow-md transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
           <h2 className="text-lg font-semibold mb-6">Attendance & Leave</h2>
 
           <ul className="space-y-4 text-sm">
@@ -150,7 +150,7 @@ const EmployeeOverview = () => {
         </div>
 
         {/* Today's Tasks */}
-        <div className="bg-white rounded-2xl border shadow-lg p-6 lg:col-span-2">
+        <div className="bg-white rounded-2xl border-none shadow-lg p-6 lg:col-span-2">
           <h2 className="text-2xl font-bold mb-6">Today’s Tasks</h2>
 
           {tasks.length === 0 ? (

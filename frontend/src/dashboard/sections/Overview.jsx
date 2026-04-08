@@ -6,27 +6,27 @@ import {
     UserMinus,
     Clock,
 } from "lucide-react";
-import {useEffect,useState} from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import axios from "axios";
- 
+
 const Overview = () => {
-     const [employees, setEmployees] = useState([]);
+    const [employees, setEmployees] = useState([]);
 
     useEffect(() => {
-    const fetchEmployees = async () => {
-      try {
-        const res = await axios.get("http://localhost:3000/employee/show");
-        setEmployees(res.data);
-        console.log("Fetched employees:", res.data);  
-      } catch (error) {
-        console.error("Error fetching employees:", error);
-      }
-    };
+        const fetchEmployees = async () => {
+            try {
+                const res = await axios.get("http://localhost:3000/employee/show");
+                setEmployees(res.data);
+                console.log("Fetched employees:", res.data);
+            } catch (error) {
+                console.error("Error fetching employees:", error);
+            }
+        };
 
-    fetchEmployees();
-  }, []);
+        fetchEmployees();
+    }, []);
     return (
         <section className="bg-liner-to-br from-slate-50 to-gray-100 rounded-xl shadow-lg p-8">
 
@@ -117,9 +117,18 @@ const Overview = () => {
 
             {/* Activity */}
             <div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-5">
-                    Recent Activity
-                </h2>
+                <div className="flex items-center justify-between mb-5">
+                    <h2 className="text-2xl font-bold text-gray-900">
+                        Recent Activity
+                    </h2>
+
+                    <Link
+                        to="/dashboard/activity"
+                        className="text-sm text-indigo-600 hover:underline"
+                    >
+                        View All
+                    </Link>
+                </div>
 
                 <div className="space-y-4">
 

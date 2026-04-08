@@ -41,6 +41,11 @@ const Footer = () => {
               <li key={item.label}>
                 <Link
                   to={item.to}
+                  onClick={
+                    item.label === "Home"
+                      ? () => window.scrollTo({ top: 0, behavior: "smooth" })
+                      : undefined
+                  }
                   className="
                     group flex items-center gap-2
                     text-gray-400 hover:text-white
@@ -48,12 +53,15 @@ const Footer = () => {
                   "
                 >
                   <ChevronRight className="w-4 h-4 text-indigo-400 group-hover:translate-x-1 transition-transform duration-300" />
+
                   <span className="relative pb-1">
                     {item.label}
-                    <span className="
+                    <span
+                      className="
                       absolute left-0 bottom-0 h-0.5 w-0 bg-indigo-400
                       transition-all duration-300 group-hover:w-full
-                    "></span>
+                    "
+                    ></span>
                   </span>
                 </Link>
               </li>

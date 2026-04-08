@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import MessageInput from "./MessageInput";
+import { User } from "lucide-react";
 
 axios.defaults.withCredentials = true;
 
@@ -63,8 +64,23 @@ const ChatWindow = ({ activeChat }) => {
     <div className="flex-1 flex flex-col h-full">
 
       {/* Header */}
-      <div className="p-4 border-b font-semibold">
-        {activeChat.name}
+      <div className="p-4 border-b flex items-center gap-3 bg-white">
+
+        {/* Avatar */}
+        <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center">
+          <User className="w-5 h-5 text-gray-700" />
+        </div>
+
+        {/* Name */}
+        <div>
+          <p className="font-semibold text-gray-900">
+            {activeChat.name}
+          </p>
+          <p className="text-xs text-gray-500">
+            Online
+          </p>
+        </div>
+
       </div>
 
       {/* Messages */}
@@ -75,19 +91,26 @@ const ChatWindow = ({ activeChat }) => {
           return (
             <div
               key={msg._id}
-              className={`flex mb-2 ${
-                isMine ? "justify-end" : "justify-start"
-              }`}
-            >
-              <div
-                className={`px-4 py-2 rounded-lg max-w-xs ${
-                  isMine
-                    ? "bg-blue-500 text-white"
-                    : "bg-gray-300 text-black"
+              className={`flex items-end gap-2 mb-3 ${isMine ? "justify-end" : "justify-start"
                 }`}
+            >
+              {!isMine && (
+                <div className="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center text-xs font-bold">
+                  {activeChat.name[0]}
+                </div>
+              )}
+
+              {/* Message Bubble */}
+              <div
+                className={`px-4 py-2 rounded-lg max-w-xs ${isMine
+                    ? "bg-indigo-600 text-white"
+                    : "bg-gray-300 text-black"
+                  }`}
               >
                 {msg.text}
               </div>
+
+              {/* {isMine && <Avatar />} */}
             </div>
           );
         })}

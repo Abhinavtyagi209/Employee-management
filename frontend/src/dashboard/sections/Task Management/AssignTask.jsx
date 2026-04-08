@@ -86,10 +86,12 @@ const AssignTask = () => {
   );
 
   return (
-    <section className="bg-white rounded-lg shadow-md p-6 max-w-xl mx-auto">
+    <section className="bg-white rounded-lg shadow-md p-6 max-w-5xl mx-auto">
       <div className="flex items-center space-x-3 mb-6">
-        <ClipboardPlus size={26} className="text-indigo-600" />
-        <h2 className="text-2xl font-bold text-gray-800">
+        <div className="bg-indigo-100 p-3 rounded-xl">
+          <ClipboardPlus size={26} className="text-indigo-600" />
+        </div>
+        <h2 className="text-2xl font-bold text-gray-800 ">
           Assign Task
         </h2>
       </div>
