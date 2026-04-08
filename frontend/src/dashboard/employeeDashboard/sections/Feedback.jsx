@@ -1,4 +1,5 @@
 import { useState } from "react";
+import axios from "axios";
 
 const Feedback = () => {
   const [formData, setFormData] = useState({
@@ -8,8 +9,9 @@ const Feedback = () => {
   });
 
   const [previews, setPreviews] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  // Convert image to base64
+  // 🔹 Convert image to base64
   const convertToBase64 = (file) => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -19,55 +21,62 @@ const Feedback = () => {
     });
   };
 
+  // 🔹 Handle input change
   const handleChange = async (e) => {
     const { name, value, files } = e.target;
 
     if (name === "screenshots") {
       const fileArray = Array.from(files);
 
-      // convert all images to base64
       const base64Images = await Promise.all(
         fileArray.map((file) => convertToBase64(file))
       );
 
-      setFormData({ ...formData, screenshots: base64Images });
+      setFormData((prev) => ({
+        ...prev,
+        screenshots: base64Images,
+      }));
+
       setPreviews(base64Images);
     } else {
-      setFormData({ ...formData, [name]: value });
+      setFormData((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
     }
   };
 
-  const handleSubmit = (e) => {
+  // 🔹 Submit form
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
-    // get old data
-    const existingData =
-      JSON.parse(localStorage.getItem("feedbacks")) || [];
+    try {
+      const res = await axios.post(
+        "http://localhost:3000/api/feedback/create",
+        formData,
+        {
+          withCredentials: true, // important for cookies
+        }
+      );
 
-    // new feedback object
-    const newFeedback = {
-      id: Date.now(),
-      title: formData.title,
-      description: formData.description,
-      screenshots: formData.screenshots,
-      type: "suggestion", // default (you can change later)
-      status: "Pending",
-      date: new Date().toLocaleDateString(),
-    };
+      alert(res.data.message);
 
-    // save to localStorage
-    const updatedData = [newFeedback, ...existingData];
-    localStorage.setItem("feedbacks", JSON.stringify(updatedData));
-
-    alert("Feedback submitted!");
-
-    // reset form
-    setFormData({
-      title: "",
-      description: "",
-      screenshots: [],
-    });
-    setPreviews([]);
+      // reset form
+      setFormData({
+        title: "",
+        description: "",
+        screenshots: [],
+      });
+      setPreviews([]);
+    } catch (error) {
+      console.error(error);
+      alert(
+        error.response?.data?.message || "Error submitting feedback"
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -141,13 +150,18 @@ const Feedback = () => {
             )}
           </div>
 
-          {/* Submit */}
+          {/* Submit Button */}
           <div className="flex justify-end">
             <button
               type="submit"
-              className="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition"
+              disabled={loading}
+              className={`px-6 py-2 rounded-lg text-white transition ${
+                loading
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-indigo-600 hover:bg-indigo-700"
+              }`}
             >
-              Submit Feedback
+              {loading ? "Submitting..." : "Submit Feedback"}
             </button>
           </div>
 

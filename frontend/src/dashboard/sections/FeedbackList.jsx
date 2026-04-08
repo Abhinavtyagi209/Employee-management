@@ -1,36 +1,61 @@
 import { useState, useEffect } from "react";
+import axios from "axios";
 import { MessageSquare, Bug, Lightbulb } from "lucide-react";
 
 const FeedbackList = () => {
     const [feedbacks, setFeedbacks] = useState([]);
     const [selectedFeedback, setSelectedFeedback] = useState(null);
     const [expandedImage, setExpandedImage] = useState(null);
+    const [loading, setLoading] = useState(false);
+
+    // 🔹 FETCH FROM BACKEND
+    const fetchFeedbacks = async () => {
+        try {
+            setLoading(true);
+            const res = await axios.get(
+                "http://localhost:3000/api/feedback/all",
+                { withCredentials: true }
+            );
+            setFeedbacks(res.data.data);
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const storedData =
-            JSON.parse(localStorage.getItem("feedbacks")) || [];
-        setFeedbacks(storedData);
+        fetchFeedbacks();
     }, []);
 
-    const handleResolve = (id) => {
-        const updated = feedbacks.filter((item) => item.id !== id);
+    // 🔹 RESOLVE FEEDBACK
+    const handleResolve = async (id) => {
+        try {
+            await axios.put(
+                `http://localhost:3000/api/feedback/update-status/${id}`,
+                { status: "Resolved" },
+                { withCredentials: true }
+            );
 
-        setFeedbacks(updated);
-        localStorage.setItem("feedbacks", JSON.stringify(updated));
+            // refresh list
+            fetchFeedbacks();
+        } catch (error) {
+            console.error(error);
+        }
     };
 
     const getIcon = (type) => {
         if (type === "bug") return <Bug size={18} className="text-red-500" />;
         if (type === "suggestion")
             return <Lightbulb size={18} className="text-yellow-500" />;
-            return <MessageSquare size={18} />;
+        return <MessageSquare size={18} />;
     };
 
     const getStatusColor = (status) => {
         switch (status) {
             case "Pending":
                 return "bg-yellow-100 text-yellow-700";
-            case "Reviewed":
+            case "In Progress":
                 return "bg-blue-100 text-blue-700";
             case "Resolved":
                 return "bg-green-100 text-green-700";
@@ -47,8 +72,11 @@ const FeedbackList = () => {
                     Feedback Dashboard
                 </h2>
 
-                {/* Empty State */}
-                {feedbacks.length === 0 && (
+                {loading && (
+                    <p className="text-center text-gray-500">Loading...</p>
+                )}
+
+                {!loading && feedbacks.length === 0 && (
                     <p className="text-gray-500 text-center">
                         No feedback available
                     </p>
@@ -58,7 +86,7 @@ const FeedbackList = () => {
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {feedbacks.map((item) => (
                         <div
-                            key={item.id}
+                            key={item._id}
                             className="bg-white rounded-2xl p-5 shadow-md hover:shadow-xl hover:-translate-y-1 transition duration-300"
                         >
                             {/* Top */}
@@ -89,7 +117,7 @@ const FeedbackList = () => {
                                 {item.description}
                             </p>
 
-                            {/* Default Screenshot */}
+                            {/* Screenshot */}
                             {item.screenshots?.length > 0 && (
                                 <div className="relative mt-4">
                                     <img
@@ -109,10 +137,12 @@ const FeedbackList = () => {
 
                             {/* Footer */}
                             <div className="flex justify-between items-center mt-4 text-sm">
-                                <span className="text-gray-400">{item.date}</span>
+                                <span className="text-gray-400">
+                                    {new Date(item.createdAt).toLocaleDateString()}
+                                </span>
 
                                 <div className="flex gap-3 items-center">
-                                    {item.screenshots.length > 1 && (
+                                    {item.screenshots?.length > 1 && (
                                         <button
                                             onClick={() => setSelectedFeedback(item)}
                                             className="text-blue-500 hover:underline"
@@ -121,9 +151,8 @@ const FeedbackList = () => {
                                         </button>
                                     )}
 
-                                    {/* Resolved Button */}
                                     <button
-                                        onClick={() => handleResolve(item.id)}
+                                        onClick={() => handleResolve(item._id)}
                                         className="bg-green-100 text-green-700 px-4 py-1.5 rounded-full font-medium hover:bg-green-200 transition"
                                     >
                                         Resolved
@@ -134,10 +163,9 @@ const FeedbackList = () => {
                     ))}
                 </div>
 
-                {/* Modal */}
+                {/* MODAL */}
                 {selectedFeedback && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-
                         <div className="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto">
 
                             <button
@@ -170,12 +198,11 @@ const FeedbackList = () => {
                     </div>
                 )}
 
+                {/* FULL IMAGE */}
                 {expandedImage && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
-
                         <div className="relative max-w-3xl w-full p-4">
 
-                            {/* Close */}
                             <button
                                 onClick={() => setExpandedImage(null)}
                                 className="absolute top-2 right-2 text-white text-2xl"
@@ -183,7 +210,6 @@ const FeedbackList = () => {
                                 ✕
                             </button>
 
-                            {/* Image */}
                             <img
                                 src={expandedImage}
                                 alt="expanded"

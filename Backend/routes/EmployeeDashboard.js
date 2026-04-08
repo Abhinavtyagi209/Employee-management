@@ -6,6 +6,8 @@ const { addTASK , getTask , alltasks } = require("../controller/employee.js");
 const auth = require("../middleware/userid.js");   // middleware that reads JWT
 const Message = require("../models/message");  // ✅ add notification model
 const ExcelJS = require("exceljs");
+const Progress = require("../models/progress");
+const mongoose = require("mongoose");
 //---------------------------------------
 // ADD TASK (uses logged-in user from token)
 //---------------------------------------
@@ -23,56 +25,54 @@ router.get("/alltasks",  alltasks);
 //--------------------------------------------------
 router.patch("/toggleTask", auth, getTask);
 
-
-
-router.get("/downloadTasks", auth, async (req, res) => {
+router.get("/task/:id", async (req, res) => {
   try {
-    const tasks = await Task.find({ assignedTo: req.userID });
+    const { id } = req.params;
 
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet("Tasks");
-
-    // Columns
-    worksheet.columns = [
-      { header: "Title", key: "title", width: 25 },
-      { header: "Priority", key: "priority", width: 15 },
-      { header: "Status", key: "status", width: 15 },
-      { header: "Due Date", key: "dueDate", width: 20 },
-    ];
-
-    // Rows
-    tasks.forEach(task => {
-      worksheet.addRow({
-        title: task.title,
-        priority: task.priority,
-        status: task.status,
-        dueDate: task.dueDate
-          ? new Date(task.dueDate).toLocaleDateString()
-          : "N/A"
-      });
+    // 🔍 Find task inside tasks array
+    const parent = await Task.findOne({
+      "tasks._id": id,
     });
 
-    // Response headers
-    res.setHeader(
-      "Content-Type",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    );
-    res.setHeader(
-      "Content-Disposition",
-      "attachment; filename=tasks.xlsx"
-    );
+    if (!parent) {
+      return res.status(404).json({ error: "Task not found" });
+    }
 
-    await workbook.xlsx.write(res);
-    res.end();
+    // 🎯 Extract the specific task
+    const task = parent.tasks.find(
+      (t) => t._id.toString() === id
+    );
+   console.log("Task found:", task);
+    const progress = await Progress.find({
+      taskId: id,
+    }).sort({ createdAt: -1 });
+    console.log("Progress found:", progress);
+    res.json({
+      task,
+      progress,
+    });
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Error generating Excel" });
+    res.status(500).json({ error: "Server error" });
   }
 });
+router.post("/addProgress/:id", async (req, res) => {
+  try {
+    const { date, work } = req.body;
+    console.log("Adding progress for task ID:", req.params.id);
+    console.log("Progress data:", { date, work });
+    const newProgress = await Progress.create({
+      taskId: req.params.id,
+      date,
+      work,
+    });
 
-
-
+    res.json(newProgress);
+  } catch (err) {
+    res.status(500).json({ error: "Error adding progress" });
+  }
+});
 // employee information 
 router.get("/me", auth, async (req, res) => {
   try {
@@ -213,5 +213,36 @@ router.get("/messages/:receiverId", auth, async (req, res) => {
 
 
 router.get("/alltasks",  alltasks);
+// 🔹 HR - Get progress of a task
+// routes/employee.js (or wherever your routes are)
+
+
+
+// ✅ HR CAN SEE PROGRESS OF ANY TASK
+router.get("/hr/task-progress/:taskId", async (req, res) => {
+  try {
+    const { taskId } = req.params;
+
+    console.log("Fetching progress for:", taskId);
+
+    if (!taskId) {
+      return res.status(400).json({ success: false, message: "Task ID missing" });
+    }
+
+    const progress = await Progress.find({ taskId });
+
+    res.status(200).json({
+      success: true,
+      progress,
+    });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+});
 
 module.exports = router;

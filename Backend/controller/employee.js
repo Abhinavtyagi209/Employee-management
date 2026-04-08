@@ -100,27 +100,41 @@ const getTask = async (req, res) => {
 
 
 
-const alltasks = async (req,res) =>{
+const alltasks = async (req, res) => {
   try {
-    const alltask = []
+    const alltask = [];
+
     const tasks = await Task.find();
     console.log("Fetched all tasks:", tasks);
-    for(let i=0;i<tasks.length;i++){
-      for(let j = 0 ; j<tasks[i].tasks.length ; j++)
-      { 
-       const t = {title : tasks[i].tasks[j].title , priority : tasks[i].tasks[j].priority , assignedTo : tasks[i].tasks[j].assignedTo};
-       alltask.push(t); 
-      }}
-      console.log(alltask); 
+
+    for (let i = 0; i < tasks.length; i++) {
+      for (let j = 0; j < tasks[i].tasks.length; j++) {
+        
+        const singleTask = tasks[i].tasks[j];
+
+        const t = {
+          _id: singleTask._id, // 🔥 IMPORTANT FIX
+          title: singleTask.title,
+          priority: singleTask.priority,
+          assignedTo: singleTask.assignedTo,
+        };
+
+        alltask.push(t);
+      }
+    }
+
+    console.log("FINAL TASKS SENT:", alltask);
+
     res.status(200).json({
       success: true,
       tasks: alltask,
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,
       message: error.message,
     });
   }
-}
+};
 module.exports = {addTASK, getTask , alltasks};
