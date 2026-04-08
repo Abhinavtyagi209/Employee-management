@@ -12,7 +12,8 @@ import {
   MessageSquare,
   Calendar,
   Video,
-  User
+  User,
+  MessageCircle
 } from "lucide-react";
 
 function Sidebar() {
@@ -240,6 +241,18 @@ function Sidebar() {
           <div className="flex items-center gap-3">
             <Settings size={20} />
             Settings
+          </div>
+          <ChevronRight size={18} />
+        </Link>
+
+        {/* employee feedback */}
+        <Link
+          to="/dashboard/feedback"
+          className="group flex items-center justify-between px-4 py-3 rounded-xl hover:bg-indigo-50 transition"
+        >
+          <div className="flex items-center gap-3">
+            <MessageCircle size={20} />
+            Feedbacks
           </div>
           <ChevronRight size={18} />
         </Link>

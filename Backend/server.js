@@ -12,7 +12,7 @@ import emp from "./routes/EmployeeDashboard.js";
 import meetingRoutes from "./routes/Meeting.js";
 import notifications from "./routes/notifications.js"; 
 import settingsRoutes from "./routes/Setting.js";
-
+import feedbackRoutes from "./routes/feedbackroute.js";
 
 dotenv.config();
 
@@ -20,6 +20,9 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cookieParser());
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ limit: "50mb", extended: true }));
+
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB Connected"))
@@ -36,6 +39,8 @@ app.use("/dashboard", dashboard);
 app.use("/emp", emp);
 app.use("/api/meetings", meetingRoutes);
 app.use("/api/notifications", notifications);
+app.use("/api/feedback", feedbackRoutes);
+
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

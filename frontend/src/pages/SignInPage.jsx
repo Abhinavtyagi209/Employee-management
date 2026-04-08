@@ -90,6 +90,24 @@ const SignInPage = () => {
             />
           </div>
 
+          <div className="flex items-center justify-between text-sm">
+            <label className="flex items-center gap-2 text-gray-600">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={() => setRememberMe(!rememberMe)}
+              />
+              Remember Me
+            </label>
+
+            <Link
+              to="/forgotPassword"
+              className="text-indigo-600 hover:underline"
+            >
+              Forgot Password?
+            </Link>
+          </div>
+
           <button
             type="submit"
             disabled={!isFormValid() || loading}
