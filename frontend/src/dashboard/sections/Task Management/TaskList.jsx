@@ -96,7 +96,7 @@ const TaskList = () => {
   return (
     <div className="p-8 bg-gray-100 min-h-screen">
       <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-        <ClipboardList /> Task List
+        <ClipboardList size={26} className="text-indigo-600"/> Task List
       </h2>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

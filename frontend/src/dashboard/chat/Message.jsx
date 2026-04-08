@@ -6,7 +6,7 @@ const Messages = () => {
   const [activeChat, setActiveChat] = useState(null);
 
   return (
-    <section className="h-screen">
+    <section className="h-[calc(100vh-200px)] overflow-hidden">
 
       {/* Chat Container */}
       <div className="flex h-[calc(100vh-200px)] bg-white rounded-xl overflow-hidden">
