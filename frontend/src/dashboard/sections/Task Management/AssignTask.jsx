@@ -8,6 +8,7 @@ const AssignTask = () => {
     title: "",
     assignedTo: "",
     description: "",
+    deadline: "",        // ✅ added
   });
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -54,6 +55,10 @@ const AssignTask = () => {
       alert("Description required");
       return;
     }
+    if (!taskData.deadline) {         // ✅ added
+      alert("Please set a deadline");
+      return;
+    }
 
     try {
       await axios.post(
@@ -63,6 +68,7 @@ const AssignTask = () => {
             title: taskData.title,
             assignedTo: taskData.assignedTo,
             description: taskData.description,
+            deadline: taskData.deadline,    // ✅ added
           },
         },
         { withCredentials: true }
@@ -73,6 +79,8 @@ const AssignTask = () => {
       setTaskData({
         title: "",
         assignedTo: "",
+        description: "",
+        deadline: "",       // ✅ added
       });
       setSearchTerm("");
     } catch (err) {
@@ -84,6 +92,9 @@ const AssignTask = () => {
   const filteredEmployees = employees.filter((emp) =>
     emp.name?.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  // ✅ Today's date in YYYY-MM-DD format to block past dates
+  const today = new Date().toISOString().split("T")[0];
 
   return (
     <section className="bg-white rounded-lg shadow-md p-6 max-w-xl mx-auto">
@@ -123,6 +134,22 @@ const AssignTask = () => {
             placeholder="Enter task description..."
             className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
             rows="3"
+          />
+        </div>
+
+        {/* Deadline ✅ */}
+        <div>
+          <label className="text-sm text-gray-700 mb-1 block">
+            Deadline
+          </label>
+          <input
+            type="date"
+            name="deadline"
+            value={taskData.deadline}
+            onChange={handleChange}
+            min={today}          // ✅ prevents selecting past dates
+            className="w-full border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-indigo-400"
+            required
           />
         </div>
 

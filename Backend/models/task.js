@@ -20,8 +20,13 @@ const taskSchema = new mongoose.Schema({
         default: "Medium"
       },
       assignedTo: {
-        type: String, // simple approach (name)
+        type: String,
         required: true
+      },
+
+      deadline: {
+        type: Date,
+        required: false  // set to true if deadline is mandatory
       }
 
       // ✅ OPTIONAL (better approach 👇)

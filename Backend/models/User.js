@@ -40,6 +40,10 @@ const userSchema = new mongoose.Schema(
     // DOCUMENTS
     aadhar: String,
     pan: String,
+    isVerified: {
+    type: Boolean,
+    default: false  
+  }
   },
   { timestamps: true }
 );

@@ -1,9 +1,23 @@
 import React from "react";
 import { Search, LogOut } from "lucide-react";
+import axios from "axios";
 import NotificationBell from "../notificationSection/NotificationBell";
-
-
+import { Link, useNavigate } from "react-router-dom";
 const DashboardHeader = () => {
+  const navigate = useNavigate();
+  const work = async () => {
+    try {
+      await axios.post("http://localhost:3000/emp/logout",  { withCredentials: true });
+      // Redirect or clear state after logout
+      localStorage.clear();
+
+      // redirect to home page
+      navigate("/");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
+
   return (
     <div className="flex items-center justify-between bg-white p-5 shadow-sm rounded-sm">
 
@@ -20,15 +34,17 @@ const DashboardHeader = () => {
       </div>
 
       <div className="flex items-center space-x-3">
-
         <NotificationBell />
 
-        <button className="bg-red-500 text-white font-medium px-4 py-2 rounded hover:bg-red-600 transition flex items-center gap-2">
+        <button
+          className="bg-red-500 text-white font-medium px-4 py-2 rounded hover:bg-red-600 transition flex items-center gap-2"
+          onClick={() => work()}
+        >
           <LogOut size={16} />
           Logout
         </button>
-
       </div>
+
     </div>
   );
 };

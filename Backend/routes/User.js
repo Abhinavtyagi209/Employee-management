@@ -5,7 +5,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const nodemailer =  require("nodemailer");
 const Dashboard = require("../models/dashboard");
-
+const auth = require("../middleware/userid.js");
 
 require("dotenv").config();
 
@@ -31,10 +31,12 @@ router.post("/register", async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // ✅ Create user with isVerified = false
     const user = await User.create({
       name,
       email,
-      password: hashedPassword
+      password: hashedPassword,
+      isVerified: false   // 👈 IMPORTANT
     });
 
     const dashboard1 = await Dashboard.create({
@@ -46,8 +48,13 @@ router.post("/register", async (req, res) => {
     console.log("Dashboard created:", dashboard1);
 
     res.status(201).json({
-      message: "User registered successfully",
-      user: { id: user._id, name: user.name, email: user.email }
+      message: "User registered successfully. Wait for admin approval.",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        isVerified: user.isVerified // optional but useful
+      }
     });
 
   } catch (err) {
@@ -57,52 +64,85 @@ router.post("/register", async (req, res) => {
 });
 
 
-// LOGIN (PUBLIC → CREATES COOKIE)
 router.post("/login", async (req, res) => {
   try {
-    console.log("Login request received");
     const { email, password } = req.body;
-    console.log(email , password );
+
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
-    console.log(user)
+
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
-     console.log(isMatch);
- const token = jwt.sign(
-  { id: user._id },       
-  "StackCartSecretKey",      
-  { expiresIn: "1d" }        
-);
-    console.log(token);
+
+    // ✅ CHECK ROLE FIRST
+    const isHR = user.email === process.env.HR_EMAIL;
+
+    // ✅ BLOCK ONLY EMPLOYEES (NOT HR)
+    if (!isHR && !user.isVerified) {
+      return res.status(403).json({
+        message: "Your account is not verified yet. Please wait for admin approval."
+      });
+    }
+
+    // ✅ CREATE TOKEN FOR BOTH
+    const token = jwt.sign(
+      { id: user._id },
+      "StackCartSecretKey",
+      { expiresIn: "1d" }
+    );
+
+    // ✅ SET COOKIE (IMPORTANT)
     res.cookie("token", token, {
       httpOnly: true,
       sameSite: "strict",
       maxAge: 24 * 60 * 60 * 1000
     });
-    if(user.email === process.env.HR_EMAIL){
-      return res.json({
-        message: "Login successful",
-        user: { id: user._id, name: user.name, role: "HR" }
-      });
-    }
-    else
-    res.json({
+
+    return res.json({
       message: "Login successful",
-      user: { id: user._id, name: user.name, role: "Employee" }
+      user: {
+        id: user._id,
+        name: user.name,
+        role: isHR ? "HR" : "Employee"
+      }
     });
 
   } catch (err) {
+    console.error(err);
     res.status(500).json({ message: "Server error" });
   }
 });
+// PUT /api/employees/verify/:id
 
+router.put("/employees/verify/:id", async (req, res) => {
+  try {
+    console.log("Verify employee request received for ID:", req.params.id);  
+    const userId = req.params.id;
+    console.log("Verifying user with ID:", userId);
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { isVerified: true },   // ✅ mark as verified
+      { new: true }
+    );
 
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
 
+    res.json({
+      message: "Employee verified successfully",
+      user
+    });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
 
 
 // LOGOUT
@@ -136,7 +176,7 @@ router.post("/forgotpassword", async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: "Server error" });
   }   });  
-module.exports = router;
+
 
 
 
@@ -168,3 +208,24 @@ module.exports = router;
 //     }
 //   }
 // );
+
+
+// upcoming employees
+router.get("/employees/upcoming", async (req, res) => {
+   try {
+    const users = await User.find({ isVerified: false });
+
+    res.status(200).json(users);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching employees" });
+  }
+});
+
+// current employees
+router.get("/employees/current",async (req, res) => {
+  const users = await User.find({ isVerified: true });
+  console.log("Fetched current employees:", users);
+  res.json({ users });
+});
+
+module.exports = router;

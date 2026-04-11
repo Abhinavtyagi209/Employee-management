@@ -185,13 +185,16 @@ router.patch("/user/resetPassword", auth, async (req, res) => {
   res.json({ message: "Password updated" });
 });
 
-router.post("/messages", auth , async (req, res) => {
-  console.log(req.userID);
+router.post("/messages", auth, async (req, res) => {
   const senderId = req.userID;
   const { receiverId, text } = req.body;
 
   const message = new Message({ senderId, receiverId, text });
   await message.save();
+
+  // ✅ emit to receiver in realtime
+  const io = req.app.get("io");
+  io.to(receiverId.toString()).emit("newMessage", message);
 
   res.json(message);
 });

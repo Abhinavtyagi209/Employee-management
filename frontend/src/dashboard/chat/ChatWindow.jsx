@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import MessageInput from "./MessageInput";
+import socket from "../../socket2"; // ✅ import socket
 
 axios.defaults.withCredentials = true;
 
@@ -9,7 +10,7 @@ const ChatWindow = ({ activeChat }) => {
   const [currentUserId, setCurrentUserId] = useState(null);
   const bottomRef = useRef(null);
 
-  // 🔥 Get logged in user ID from backend (JWT)
+  // ✅ Get logged in user ID
   useEffect(() => {
     axios
       .get("http://localhost:3000/emp/me1")
@@ -17,7 +18,39 @@ const ChatWindow = ({ activeChat }) => {
       .catch((err) => console.log(err));
   }, []);
 
-  // 🔥 Fetch messages
+  // ✅ Join room + listen for new messages
+  useEffect(() => {
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    if (user?.id) {
+      if (socket.connected) {
+        socket.emit("join", user.id);
+      } else {
+        socket.on("connect", () => {
+          socket.emit("join", user.id);
+        });
+      }
+    }
+
+    // ✅ listen for incoming messages
+    socket.on("newMessage", (message) => {
+      console.log("💬 New message received:", message);
+      // ✅ only add if it belongs to active chat
+      if (
+        message.senderId === activeChat?._id ||
+        message.receiverId === activeChat?._id
+      ) {
+        setMessages((prev) => [...prev, message]);
+      }
+    });
+
+    return () => {
+      socket.off("newMessage");
+      socket.off("connect");
+    };
+  }, [activeChat]);
+
+  // ✅ Fetch messages
   useEffect(() => {
     if (!activeChat) return;
 
@@ -27,23 +60,20 @@ const ChatWindow = ({ activeChat }) => {
       .catch((err) => console.log(err));
   }, [activeChat]);
 
-  // 🔥 Auto scroll to latest message
+  // ✅ Auto scroll to latest message
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // 🔥 Send message
+  // ✅ Send message
   const handleSendMessage = async (text) => {
     if (!text.trim()) return;
 
     try {
-      const res = await axios.post(
-        "http://localhost:3000/emp/messages",
-        {
-          receiverId: activeChat._id,
-          text,
-        }
-      );
+      const res = await axios.post("http://localhost:3000/emp/messages", {
+        receiverId: activeChat._id,
+        text,
+      });
 
       setMessages((prev) => [...prev, res.data]);
     } catch (err) {
@@ -75,15 +105,11 @@ const ChatWindow = ({ activeChat }) => {
           return (
             <div
               key={msg._id}
-              className={`flex mb-2 ${
-                isMine ? "justify-end" : "justify-start"
-              }`}
+              className={`flex mb-2 ${isMine ? "justify-end" : "justify-start"}`}
             >
               <div
                 className={`px-4 py-2 rounded-lg max-w-xs ${
-                  isMine
-                    ? "bg-blue-500 text-white"
-                    : "bg-gray-300 text-black"
+                  isMine ? "bg-blue-500 text-white" : "bg-gray-300 text-black"
                 }`}
               >
                 {msg.text}

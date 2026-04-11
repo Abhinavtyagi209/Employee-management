@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { LogIn, Mail, Lock } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import socket from "../socket2";// ✅ single shared socket
 
 const SignInPage = () => {
   const [email, setEmail] = useState("");
@@ -16,17 +17,13 @@ const SignInPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!isFormValid()) return;
-
     setLoading(true);
 
     try {
       const res = await fetch("http://localhost:3000/user/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({ email, password }),
       });
@@ -38,23 +35,30 @@ const SignInPage = () => {
         return;
       }
 
-      localStorage.setItem(
-        "loggedInUser",
-        data.user.name.toLowerCase().trim()
-      );
+      // ✅ Store user
+      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("loggedInUser", data.user.name.toLowerCase().trim());
+      localStorage.setItem("role", data.user.role.toLowerCase());
 
-      localStorage.setItem(
-        "role",
-        data.user.role.toLowerCase()
-      );
+      // ✅ Connect socket + join room AFTER login
+      if (data.user?.id) {
+        socket.connect();
+        socket.once("connect", () => {
+          socket.emit("join", data.user.id);
+          console.log("✅ Joined room:", data.user.id);
+        });
+      }
 
+      // ✅ Navigate
       if (data.user.role === "HR") {
         navigate("/dashboard");
       } else {
         navigate("/employee/dashboard");
       }
+
     } catch (err) {
       alert("Server error");
+      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -68,6 +72,8 @@ const SignInPage = () => {
         </h2>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+
+          {/* Email */}
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
@@ -79,6 +85,7 @@ const SignInPage = () => {
             />
           </div>
 
+          {/* Password */}
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
@@ -90,6 +97,7 @@ const SignInPage = () => {
             />
           </div>
 
+          {/* Remember */}
           <div className="flex items-center justify-between text-sm">
             <label className="flex items-center gap-2 text-gray-600">
               <input
@@ -99,15 +107,12 @@ const SignInPage = () => {
               />
               Remember Me
             </label>
-
-            <Link
-              to="/forgotPassword"
-              className="text-indigo-600 hover:underline"
-            >
+            <Link to="/forgotPassword" className="text-indigo-600 hover:underline">
               Forgot Password?
             </Link>
           </div>
 
+          {/* Button */}
           <button
             type="submit"
             disabled={!isFormValid() || loading}
