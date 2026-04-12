@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import socket from "./socket2";// ✅ same shared socket
+import ScrollToTop from "./components/ScrollToTop";
 
 function App() {
 
@@ -29,6 +30,7 @@ function App() {
       <Header />
       <Outlet />
       <Footer />
+      <ScrollToTop/>
     </div>
   );
 }

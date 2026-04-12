@@ -137,7 +137,7 @@ function EmployeeSidebar() {
 
         {/* Settings */}
         <Link
-          to="/employee/dashboard/settings"
+          to="/dashboard/settings"
           className="group flex items-center justify-between px-4 py-3 rounded-xl hover:bg-indigo-50 transition"
         >
           <div className="flex items-center gap-3">

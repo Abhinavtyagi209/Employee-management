@@ -91,36 +91,58 @@ const CreateMeeting = () => {
           Schedule New Meeting
         </h2>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
 
           {/* Title */}
-          <input
-            type="text"
-            placeholder="Enter meeting title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="w-full border rounded-lg px-3 py-2"
-            required
-          />
-
-          <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Meeting Title
+            </label>
             <input
-              type="time"
-              value={start}
-              onChange={(e) => setStart(e.target.value)}
-              className="border rounded-lg px-3 py-2"
-              required
-            />
-            <input
-              type="time"
-              value={end}
-              onChange={(e) => setEnd(e.target.value)}
-              className="border rounded-lg px-3 py-2"
+              type="text"
+              placeholder="Enter meeting title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full border rounded-lg px-3 py-2"
               required
             />
           </div>
 
+          {/* Time */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Start Time
+              </label>
+              <input
+                type="time"
+                value={start}
+                onChange={(e) => setStart(e.target.value)}
+                className="w-full border rounded-lg px-3 py-2"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                End Time
+              </label>
+              <input
+                type="time"
+                value={end}
+                onChange={(e) => setEnd(e.target.value)}
+                className="w-full border rounded-lg px-3 py-2"
+                required
+              />
+            </div>
+          </div>
+
+          {/* Employees */}
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Add Participants
+            </label>
+
             <div className="flex gap-2">
               <select
                 value={employee?._id || ""}
@@ -149,7 +171,7 @@ const CreateMeeting = () => {
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-2 mt-2">
+            <div className="flex flex-wrap gap-2 mt-3">
               {selectedEmployees.map((emp) => (
                 <span
                   key={emp._id}
@@ -157,7 +179,7 @@ const CreateMeeting = () => {
                 >
                   {emp.name}
                   <button onClick={() => removeEmployee(emp._id)}>
-                    <CircleX size={16}/>
+                    <CircleX size={16} />
                   </button>
                 </span>
               ))}
@@ -165,18 +187,24 @@ const CreateMeeting = () => {
           </div>
 
           {/* Meeting Link */}
-          <input
-            type="url"
-            placeholder="Meeting link"
-            value={meetingLink}
-            onChange={(e) => setMeetingLink(e.target.value)}
-            className="w-full border rounded-lg px-3 py-2"
-            required
-          />
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Meeting Link
+            </label>
+            <input
+              type="url"
+              placeholder="Enter meeting link"
+              value={meetingLink}
+              onChange={(e) => setMeetingLink(e.target.value)}
+              className="w-full border rounded-lg px-3 py-2"
+              required
+            />
+          </div>
 
+          {/* Submit */}
           <button
             type="submit"
-            className="w-full bg-indigo-600 text-white py-2.5 rounded-lg"
+            className="w-full bg-indigo-600 text-white py-2.5 rounded-lg font-medium hover:bg-indigo-700 transition"
           >
             Create Meeting
           </button>

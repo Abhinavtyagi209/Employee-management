@@ -213,7 +213,17 @@ router.get("/messages/:receiverId", auth, async (req, res) => {
 
   res.json(messages);
 }); 
+router.put("/messages/read/:senderId", auth, async (req, res) => {
+  const receiverId = req.userID;
+  const { senderId } = req.params;
 
+  await Message.updateMany(
+    { senderId, receiverId, isRead: false },
+    { isRead: true }
+  );
+
+  res.json({ success: true });
+});
 
 router.get("/alltasks",  alltasks);
 // 🔹 HR - Get progress of a task

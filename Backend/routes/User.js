@@ -18,7 +18,7 @@ const transporter = nodemailer.createTransport({
 });
 
 
-``
+
 
 router.post("/register", async (req, res) => {
   try {
@@ -178,6 +178,26 @@ router.post("/forgotpassword", async (req, res) => {
   }   });  
 
 
+  router.put("/update-password",auth, async (req, res) => {
+  try {
+    console.log("Update password request received" , req.userID);
+    const { oldPassword, newPassword } = req.body;
+    const email = req.userID
+    const user = await User.findById(req.userID);
+    if (!user) return res.status(404).json({ message: "User not found" });
+    const isMatch = await bcrypt.compare(oldPassword, user.password);
+    if (!isMatch) return res.status(400).json({ message: "Old password is incorrect" });
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    res.status(200).json({ message: "Password updated successfully" });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
 
 
 // // Add a photo

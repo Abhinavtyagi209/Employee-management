@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { UserPlus, User, Mail, Lock } from "lucide-react";
+import { UserPlus, User, Mail, Lock, EyeOff, Eye } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 const SignUpPage = () => {
@@ -8,6 +8,8 @@ const SignUpPage = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const navigate = useNavigate();
 
@@ -90,26 +92,54 @@ const SignUpPage = () => {
             />
           </div>
 
+          {/* Password */}
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder="Password (min 8 chars)"
-              className="w-full border rounded-lg px-10 py-2 focus:ring-2 focus:ring-indigo-500"
+              className="w-full border rounded-lg px-10 pr-10 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
+
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-indigo-600 transition"
+            >
+              {showPassword ? (
+                <EyeOff className="w-5 h-5" />
+              ) : (
+                <Eye className="w-5 h-5" />
+              )}
+            </button>
           </div>
 
-          <div className="relative">
+          {/* Confirm Password */}
+          <div className="relative mt-4">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+
             <input
-              type="password"
+              type={showConfirmPassword ? "text" : "password"}
               placeholder="Confirm Password"
-              className="w-full border rounded-lg px-10 py-2 focus:ring-2 focus:ring-indigo-500"
+              className="w-full border rounded-lg px-10 pr-10 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
+
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-indigo-600 transition"
+            >
+              {showConfirmPassword ? (
+                <EyeOff className="w-5 h-5" />
+              ) : (
+                <Eye className="w-5 h-5" />
+              )}
+            </button>
           </div>
 
           <button

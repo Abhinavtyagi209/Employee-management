@@ -1,106 +1,92 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 
 const Settings = () => {
-  const [form, setForm] = useState({});
+  const [passwordForm, setPasswordForm] = useState({
+    oldPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
 
-  // 🔹 Fetch user (cookie based)
-  const fetchUser = async () => {
-    try {
-      const res = await axios.get(
-        "http://localhost:3000/api/settings",
-        { withCredentials: true } // 🍪 IMPORTANT
-      );
-
-      setForm(res.data.data);
-
-    } catch (err) {
-      console.error(err);
-      alert("Not logged in");
-    }
-  };
-
-  useEffect(() => {
-    fetchUser();
-  }, []);
-
-  // 🔹 Handle change
-  const handleChange = (e) => {
+  const handlePasswordChange = (e) => {
     const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setPasswordForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  // 🔹 Save
-  const handleSave = async (e) => {
+  const handlePasswordSave = async (e) => {
     e.preventDefault();
 
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      alert("❌ New passwords do not match");
+      return;
+    }
+
+    if (passwordForm.newPassword.length < 6) {
+      alert("❌ Password must be at least 6 characters");
+      return;
+    }
+
     try {
-      const res = await axios.put(
-        "http://localhost:3000/api/settings",
-        form,
-        { withCredentials: true } // 🍪 IMPORTANT
+      await axios.put(
+        "http://localhost:3000/user/update-password",
+        {
+          oldPassword: passwordForm.oldPassword,
+          newPassword: passwordForm.newPassword,
+        },
+        { withCredentials: true }
       );
 
-      alert("✅ Updated successfully");
+      alert("✅ Password updated successfully");
+      setPasswordForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
 
     } catch (err) {
       console.error(err);
-      alert("❌ Update failed");
+      alert(err.response?.data?.message || "❌ Password update failed");
     }
   };
 
   return (
     <div className="p-6 bg-white rounded shadow max-w-xl mx-auto">
-      <h2 className="text-2xl font-bold mb-4">Settings</h2>
+      <h2 className="text-2xl font-bold mb-4">Change Password</h2>
 
-      <form onSubmit={handleSave}>
-
+      <form onSubmit={handlePasswordSave}>
         <input
-          name="name"
-          value={form.name || ""}
-          onChange={handleChange}
-          placeholder="Full Name"
+          type="password"
+          name="oldPassword"
+          value={passwordForm.oldPassword}
+          onChange={handlePasswordChange}
+          placeholder="Old Password"
           className="border p-2 w-full mb-3"
+          required
         />
-
         <input
-          name="email"
-          value={form.email || ""}
-          onChange={handleChange}
-          placeholder="Email"
+          type="password"
+          name="newPassword"
+          value={passwordForm.newPassword}
+          onChange={handlePasswordChange}
+          placeholder="New Password"
           className="border p-2 w-full mb-3"
+          required
         />
-
         <input
-          name="phone"
-          value={form.phone || ""}
-          onChange={handleChange}
-          placeholder="Phone"
+          type="password"
+          name="confirmPassword"
+          value={passwordForm.confirmPassword}
+          onChange={handlePasswordChange}
+          placeholder="Confirm New Password"
           className="border p-2 w-full mb-3"
-        />
-
-        <input
-          name="location"
-          value={form.location || ""}
-          onChange={handleChange}
-          placeholder="Location"
-          className="border p-2 w-full mb-3"
+          required
         />
 
         <button
           type="submit"
-          className="bg-indigo-600 text-white px-6 py-2 rounded"
+          className="bg-green-600 text-white px-6 py-2 rounded"
         >
-          Save Changes
+          Update Password
         </button>
-
       </form>
     </div>
   );
 };
 
-export default Settings;
+export default Settings;      
