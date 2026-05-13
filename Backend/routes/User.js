@@ -19,7 +19,6 @@ const transporter = nodemailer.createTransport({
 
 
 
-
 router.post("/register", async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -31,29 +30,33 @@ router.post("/register", async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // ✅ Create user with isVerified = false
+    const isHR =
+      email.toLowerCase().trim() ===
+      process.env.HR_EMAIL.toLowerCase().trim();
+
     const user = await User.create({
       name,
       email,
       password: hashedPassword,
-      isVerified: false   // 👈 IMPORTANT
+      isVerified: isHR ? true : false
     });
 
     const dashboard1 = await Dashboard.create({
       name,
       user: user._id,
-      userrole: "Employee",
+      userrole: isHR ? "HR" : "Employee"
     });
 
-    console.log("Dashboard created:", dashboard1);
-
     res.status(201).json({
-      message: "User registered successfully. Wait for admin approval.",
+      message: isHR
+        ? "HR registered successfully"
+        : "User registered successfully. Wait for admin approval.",
       user: {
         id: user._id,
         name: user.name,
         email: user.email,
-        isVerified: user.isVerified // optional but useful
+        role: isHR ? "HR" : "Employee",
+        isVerified: user.isVerified
       }
     });
 
@@ -62,7 +65,6 @@ router.post("/register", async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 });
-
 
 router.post("/login", async (req, res) => {
   try {
